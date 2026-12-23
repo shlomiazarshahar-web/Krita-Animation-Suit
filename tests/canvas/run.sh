@@ -34,16 +34,26 @@ run_one() {
         XDG_DATA_HOME="$home/.local/share" \
         QT_QPA_PLATFORM=xcb LIBGL_ALWAYS_SOFTWARE=1 PYTHONUNBUFFERED=1 \
         KAS_TEST="$home/tests/$script" KAS_OUT="$home/out" \
-        timeout "${KAS_TIMEOUT:-100}" xvfb-run -n "$2" -s "-screen 0 1600x1000x24" \
+        timeout "${KAS_TIMEOUT:-100}" xvfb-run -w 6 -n "$2" -s "-screen 0 1600x1000x24" \
         krita --nosplash > "$out/$name.log" 2>&1
     cp -r "$real/out/." "$out/" 2>/dev/null
     grep -E "^(ok|not ok|RESULT|Traceback)|Error:" "$out/$name.log"
     grep -q "^RESULT PASS" "$out/$name.log"
 }
 
+# Now and then a display does not start in time. That says nothing about the plugin.
+run_twice() {
+    result=$(run_one "$1" "$((RANDOM % 20000 + 100))")
+    if grep -q "could not connect to display" "$out/$(basename "$1" .py).log"; then
+        result=$(run_one "$1" "$((RANDOM % 20000 + 100))")
+    fi
+    echo "$result"
+    [[ $result == *"RESULT PASS"* ]]
+}
+
 pids=()
 for script in "$@"; do
-    run_one "$script" "$((RANDOM % 20000 + 100))" > "$out/$(basename "$script" .py).txt" 2>&1 &
+    run_twice "$script" > "$out/$(basename "$script" .py).txt" 2>&1 &
     pids+=($!)
 done
 failed=0

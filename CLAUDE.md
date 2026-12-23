@@ -51,6 +51,8 @@ defaults (`krita/krita.action`, `krita/kritamenu.action` and the tools' own shor
 | `Shift+E` | everywhere | Edit Motion Trail |
 | `Shift+Q` | everywhere | Shift and Trace |
 | `Shift+A` | everywhere | Shift and Trace: Move Drawings |
+| `Shift+P`, `Shift+V`, `Shift+H` | everywhere | Copy, Paste and Paste Mirrored Pose |
+| `Shift+B` | everywhere | Breakdown |
 | `Del` | timeline | Clear Frames |
 | `Del`, `Backspace` | curves docker | Delete the selected keys |
 | `F` | curves docker | Frame |

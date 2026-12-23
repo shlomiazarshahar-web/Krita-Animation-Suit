@@ -6,6 +6,8 @@
 <ul>
 <li><b>Set Key</b> (S): blank keyframe on a paint layer, curve keys on any other layer or Transform Mask. It never erases an existing drawing.</li>
 <li><b>Clear Frames</b> (Shift+D, or Del in the timeline): empties the selected frames. Nothing else moves.</li>
+<li><b>Clean Dead Keys</b>: in every run of identical drawings, or of curve keys with a flat curve between them, only the first and the last key stay. It works on the current layer, or on the selected keys if several are selected.</li>
+<li><b>Select by dragging</b>: drag on an empty spot of the curves docker. Hold Shift to add to the selection.</li>
 <li><b>In the curves docker</b>: Del deletes the selected keys, F frames the selected curves, N toggles the normalized view, S keys all channels.</li>
 <li><b>Normalized</b>: every curve is drawn on its own 0 to 1 range. Keys can be selected and dragged there. Handles are edited in the regular view.</li>
 <li><b>Curve styles</b>: select keys and click a style. It applies between the selected keys. With one key selected, it applies up to the next key.</li>
@@ -13,5 +15,5 @@
 <li><b>Motion Trail</b> (Shift+T): the path of the anchor point. <b>Add Point</b>, then click the canvas, to follow another point. White dots are keys.</li>
 <li><b>Edit Motion Trail</b> (Shift+E): drag a dot of the path. The position curves follow. A white dot is a key. Dragging another dot adds a key. Hold Shift to keep to one axis. Select the Transform Mask first.</li>
 <li><b>Shift and Trace</b> (Shift+Q): shows the drawings before and after the current one. With <b>Move</b> (Shift+A), drag one to move it, and drag its round handle, or hold Ctrl, to rotate it. Click where both overlap to switch. Turn Move off to draw. <b>Reset</b> puts them back. The real drawings never change.</li>
-<li><b>Shortcuts in Hebrew layout</b>: Krita's shortcuts follow the physical key. Text boxes and the text tool still type Hebrew.</li>
+<li><b>Shortcuts in Hebrew layout</b>: Krita's shortcuts follow the physical key. Text boxes and the text tool still type Hebrew. The panel shows how the last Hebrew key was read.</li>
 </ul></body></html>

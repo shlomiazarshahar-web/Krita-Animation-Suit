@@ -303,9 +303,11 @@ class TrailEditor:
     def release(self, moved):
         edited, self.edited, self.dragged = self.edited, None, None
         if moved and edited is not None:
-            with self.undo:
+            def write():
                 for name, row in self.rows.items():
                     write_keys(self.ui, row, self.curves[name], edited[name])
+            with self.undo:
+                self.ui.edit_curves(write)
         self.overlay.settings_changed()
 
     # ---- painting -----------------------------------------------------------

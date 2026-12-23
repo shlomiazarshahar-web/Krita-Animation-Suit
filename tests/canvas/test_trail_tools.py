@@ -2,7 +2,10 @@
 from helpers import *
 
 document = new_document()
-layer = document.topLevelNodes()[0]
+# A new layer: the background is white everywhere, and would cover the onion skin.
+layer = document.createNode("moving", "paintlayer")
+document.rootNode().addChildNode(layer, None)
+document.waitForDone()
 paint(layer, (100, 100, 80, 60))
 mask = add_mask(document, layer)
 # STEP
@@ -37,6 +40,7 @@ document.waitForDone()
 wait(600)
 ghosts = overlay._ghosts
 place = dot(8) * ghosts.devicePixelRatio()
+screenshot("trail_onion")
 check(ghosts.pixelColor(place.toPoint()).alpha() > 20, "the onion skin shows frame 8")
 panel.checks["ghosts"].setChecked(False)
 

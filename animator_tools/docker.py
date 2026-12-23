@@ -3,8 +3,9 @@ import json
 
 from krita import DockWidget, Krita
 
-from . import curves, frames
+from . import blocking, cleanup, curves, frames, poses
 from . import kritaui as k
+from .bandselect import BandSelect
 from .extension import EASES, window_actions
 from .layout import HebrewShortcuts
 from .normalized import NormalizedView
@@ -28,6 +29,7 @@ DEFAULTS = {
     "ghost_opacity": 45, "trail_range": 0, "trail_edit": False,
     "shift_trace": False, "shift_move": False, "shift_opacity": 50,
     "hebrew_shortcuts": True,
+    "breakdown": 50,
 }
 
 
@@ -47,6 +49,8 @@ class AnimatorToolsDocker(DockWidget):
         self.settings["trail_edit"] = self.settings["shift_move"] = False
         self.ui = self.undo = self.normalized = self.overlay = None
         self.hebrew = None
+        self.pose = poses.Pose()
+        self.drag = None
         self.checks = {}
         self._build()
         self.timer = QTimer(self, interval=60)
@@ -67,6 +71,10 @@ class AnimatorToolsDocker(DockWidget):
                                    "Empty the selected frames without moving the "
                                    "rest (Shift+D, or Del in the timeline)"))
         inside.addLayout(row)
+        inside.addWidget(self._button(
+            "Clean Dead Keys", "clean_keys",
+            "In each run of identical drawings or flat curve keys, keep only the first "
+            "and the last. Works on the current layer, or on the selected keys"))
         layout.addWidget(box)
 
         box, inside = self._group("Curves")
@@ -83,6 +91,25 @@ class AnimatorToolsDocker(DockWidget):
             label, tip = EASE_LABELS[ease]
             grid.addWidget(self._button(label, "ease_" + ease, tip), i // 3, i % 3)
         inside.addLayout(grid)
+        inside.addWidget(self._button(
+            "Blocking / Spline", "blocking",
+            "Make every curve in the document hold. Click again to bring the "
+            "curves back as they were"))
+        layout.addWidget(box)
+
+        box, inside = self._group("Poses")
+        row = QHBoxLayout()
+        row.addWidget(self._button("Copy", "copy_pose",
+                                   "Copy the values of the selected Transform Masks "
+                                   "at this frame (Shift+P)"))
+        row.addWidget(self._button("Paste", "paste_pose",
+                                   "Key the copied pose at this frame (Shift+V). "
+                                   "Hidden curves do not change"))
+        row.addWidget(self._button("Mirror", "mirror_pose",
+                                   "Paste the pose mirrored from left to right, around "
+                                   "the place where the layer was drawn (Shift+H)"))
+        inside.addLayout(row)
+        inside.addLayout(self._breakdown_row())
         layout.addWidget(box)
 
         box, inside = self._group("Transform Onion Skin")
@@ -147,6 +174,9 @@ class AnimatorToolsDocker(DockWidget):
         layout.addWidget(self._check(
             "Shortcuts in Hebrew layout", "hebrew_shortcuts",
             "Krita's shortcuts work also when the keyboard is set to Hebrew"))
+        self.last_key = QLabel("")
+        self.last_key.setToolTip("The last key pressed in a Hebrew layout, as Krita got it")
+        layout.addWidget(self.last_key)
 
         self.status = QLabel("")
         self.status.setWordWrap(True)
@@ -159,10 +189,40 @@ class AnimatorToolsDocker(DockWidget):
         self.setWidget(scroll)
         self.commands = {
             "key": self.set_key, "clear_frames": self.clear_frames,
+            "clean_keys": self.clean_keys,
             "frame_curves": self.frame_curves, "trail_add": self.add_trail_point,
+            "blocking": self.switch_blocking, "copy_pose": self.copy_pose,
+            "paste_pose": self.paste_pose,
+            "mirror_pose": lambda: self.paste_pose(mirror=True),
+            "breakdown": self.breakdown,
             "shift_reset": self.reset_shift}
         for ease in EASES:
             self.commands["ease_" + ease] = lambda e=ease: self.apply_ease(e)
+
+    def _breakdown_row(self):
+        row = QHBoxLayout()
+        row.addWidget(self._button("Breakdown", "breakdown",
+                                   "Key this frame between the previous and the next "
+                                   "key, as far as the slider shows (Shift+B)"))
+        slider = QSlider(Qt.Orientation.Horizontal)
+        slider.setRange(0, 100)
+        slider.setPageStep(10)
+        slider.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        slider.setToolTip("Drag to key this frame between the previous key (0%) and "
+                          "the next one (100%)")
+        slider.setValue(self.settings["breakdown"])
+        label = QLabel("%d%%" % slider.value())
+        label.setMinimumWidth(label.fontMetrics().boundingRect("100%").width() + 4)
+        slider.valueChanged.connect(lambda value: label.setText("%d%%" % value))
+        # Each step waits for Krita to draw. Until then, only the last position counts.
+        self.drag_timer = QTimer(self, singleShot=True, interval=30)
+        self.drag_timer.timeout.connect(lambda: self._guard(self._drag_breakdown))
+        slider.sliderMoved.connect(lambda _: self.drag_timer.start())
+        slider.sliderReleased.connect(self._end_breakdown_drag)
+        row.addWidget(slider, 1)
+        row.addWidget(label)
+        self.breakdown_slider = slider
+        return row
 
     def _group(self, title):
         box = QGroupBox(title)
@@ -222,7 +282,9 @@ class AnimatorToolsDocker(DockWidget):
         self.normalized.set_enabled(self.settings["normalize"])
         for widget in (self.ui.curves, self.ui.tree, self.ui.timeline):
             widget.installEventFilter(self)
+        self.band_select = BandSelect(self.ui, self.normalized, self)
         self.hebrew = HebrewShortcuts(window, self)
+        self.hebrew.translated.connect(self._show_key)
         self.hebrew.enabled = self.settings["hebrew_shortcuts"]
         actions = {}
         for owner, found in window_actions:
@@ -268,6 +330,7 @@ class AnimatorToolsDocker(DockWidget):
     def _tick(self):
         if self.ui is None and not self._connect_ui():
             return
+        self.hebrew.attach()
         wanted = (self.settings["ghosts"] or self.settings["trail"]
                   or self.settings["shift_trace"])
         if self.overlay is None and wanted:
@@ -326,6 +389,10 @@ class AnimatorToolsDocker(DockWidget):
         if view is not None:
             view.showFloatingMessage(text, QIcon(), 1500, 1)
 
+    def _show_key(self, key, ran):
+        self.last_key.setText("Hebrew key read as %s%s" % (key, "" if ran else
+                                                           " (no shortcut)"))
+
     def run(self, name):
         self._guard(self.commands[name])
 
@@ -347,13 +414,30 @@ class AnimatorToolsDocker(DockWidget):
         node = document.activeNode()
         if node is None:
             return "Select a layer first"
-        return frames.set_key(self.ui, document, node, document.currentTime())
+        with self.undo:
+            message = frames.set_key(self.ui, document, node, document.currentTime())
+            self._hold_new_keys()
+        return message
 
     def key_curves(self):
-        k.trigger("add_scalar_keyframes")
+        with self.undo:
+            k.trigger("add_scalar_keyframes")
+            self._hold_new_keys()
+
+    def _hold_new_keys(self):
+        document = self.document()
+        blocking.hold_new_keys(self.ui, document, document.activeNode(),
+                               document.currentTime())
 
     def clear_frames(self):
         return frames.clear_frames(self.ui, self.undo, self.document())
+
+    def clean_keys(self):
+        document = self.document()
+        node = document.activeNode()
+        if node is None:
+            return "Select a layer first"
+        return cleanup.remove_dead_keys(self.ui, self.undo, document, node)
 
     def delete_curve_keys(self):
         # Without a selection, Krita's command deletes the keys of the current frame.
@@ -378,6 +462,37 @@ class AnimatorToolsDocker(DockWidget):
         if self.overlay is None:
             return "Turn on Shift & Trace first"
         return self.overlay.shift_trace.reset()
+
+    def switch_blocking(self):
+        return blocking.switch(self.ui, self.undo, self.document())
+
+    def copy_pose(self):
+        document = self.document()
+        return self.pose.copy(self.ui, self._view(), document.currentTime()) or (
+            "Pose copied from frame %d" % document.currentTime())
+
+    def paste_pose(self, mirror=False):
+        document = self.document()
+        return self.pose.paste(self.ui, self.undo, document, self._view(),
+                               document.currentTime(), mirror)
+
+    def breakdown(self):
+        amount = self.breakdown_slider.value()
+        self._set("breakdown", amount)
+        return poses.breakdown(self.ui, self.undo, self._view(),
+                               self.document().currentTime(), amount / 100)
+
+    def _drag_breakdown(self):
+        if self.drag is None:
+            self.drag = poses.BreakdownDrag(self.ui, self.undo, self.document(),
+                                            self._view())
+        return self.drag.move(self.breakdown_slider.value() / 100)
+
+    def _end_breakdown_drag(self):
+        self.drag_timer.stop()
+        self._set("breakdown", self.breakdown_slider.value())
+        self._guard(self._drag_breakdown)
+        self.drag = None
 
     def add_trail_point(self):
         if self.overlay is None:
