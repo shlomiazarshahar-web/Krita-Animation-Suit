@@ -8,6 +8,8 @@
 | `docker.py` | The panel, the settings, the keys of the dockers, and the link to each command |
 | `kritaui.py` | The only file that knows Krita's inner widgets, roles and enums. Also `UndoGroups` |
 | `frames.py` | Keyframes in the timeline |
+| `cleanup.py` | Clean Dead Keys, for drawings and curves |
+| `bandselect.py` | Drag selection in Krita's own curves view |
 | `curves.py` | Curve styles and framing |
 | `normalized.py` | The normalized view of the curves docker |
 | `mask.py` | Calculates a Transform Mask at any frame. No interface |
@@ -65,6 +67,11 @@ is partial, and answers from memory are often wrong.
   the center. `mask.py` converts between them.
 - Rotation is in degrees in the curves and in radians in the XML.
 
+- Krita's curves view clears the selection when the mouse is released on an empty spot.
+  To select on release, do it after that event, as `bandselect.py` does.
+- Krita drags the whole selection only by its current key. Pressing another selected key
+  drops the rest of the selection.
+
 ### Timeline
 
 - `remove_frames` makes the previous drawing hold through the gap. An empty range needs a
@@ -99,3 +106,9 @@ is partial, and answers from memory are often wrong.
 - With a Hebrew layout, `event.key()` is a Hebrew letter. `layout.py` sends the Latin key
   instead, so handlers should compare `event.key()` as usual and not look at `text()`.
 - To take a key from Krita, accept its `ShortcutOverride` event as well as the key press.
+- Without a focus widget, Qt sends keys to the main window. A filter on the focus widget
+  alone misses them, so `layout.py` follows both.
+- On Windows, some Hebrew keys type punctuation, such as `/` on Q. The key code alone does
+  not tell the layout, so `layout.py` asks Windows for it.
+- On Windows, Qt 5 never finds a shortcut with Ctrl or Alt in a Hebrew layout, though it
+  reports the key as Latin. So `layout.py` looks up the action and runs it itself.

@@ -24,6 +24,7 @@ class AnimatorToolsExtension(Extension):
         for name, text in (
                 ("key", "Set Key (current layer)"),
                 ("clear_frames", "Clear Frames (leave blank)"),
+                ("clean_keys", "Clean Dead Keys"),
                 ("frame_curves", "Frame Selected Curves"),
                 ("normalize", "Normalized Curves View"),
                 ("ghosts", "Transform Onion Skin"),

@@ -3,8 +3,9 @@ import json
 
 from krita import DockWidget, Krita
 
-from . import curves, frames
+from . import cleanup, curves, frames
 from . import kritaui as k
+from .bandselect import BandSelect
 from .extension import EASES, window_actions
 from .layout import HebrewShortcuts
 from .normalized import NormalizedView
@@ -64,6 +65,10 @@ class AnimatorToolsDocker(DockWidget):
                                    "Empty the selected frames without moving the "
                                    "rest (Shift+D, or Del in the timeline)"))
         inside.addLayout(row)
+        inside.addWidget(self._button(
+            "Clean Dead Keys", "clean_keys",
+            "In each run of identical drawings or flat curve keys, keep only the first "
+            "and the last. Works on the current layer, or on the selected keys"))
         layout.addWidget(box)
 
         box, inside = self._group("Curves")
@@ -122,6 +127,9 @@ class AnimatorToolsDocker(DockWidget):
         layout.addWidget(self._check(
             "Shortcuts in Hebrew layout", "hebrew_shortcuts",
             "Krita's shortcuts work also when the keyboard is set to Hebrew"))
+        self.last_key = QLabel("")
+        self.last_key.setToolTip("The last key pressed in a Hebrew layout, as Krita got it")
+        layout.addWidget(self.last_key)
 
         self.status = QLabel("")
         self.status.setWordWrap(True)
@@ -134,6 +142,7 @@ class AnimatorToolsDocker(DockWidget):
         self.setWidget(scroll)
         self.commands = {
             "key": self.set_key, "clear_frames": self.clear_frames,
+            "clean_keys": self.clean_keys,
             "frame_curves": self.frame_curves, "trail_add": self.add_trail_point}
         for ease in EASES:
             self.commands["ease_" + ease] = lambda e=ease: self.apply_ease(e)
@@ -196,7 +205,9 @@ class AnimatorToolsDocker(DockWidget):
         self.normalized.set_enabled(self.settings["normalize"])
         for widget in (self.ui.curves, self.ui.tree, self.ui.timeline):
             widget.installEventFilter(self)
+        self.band_select = BandSelect(self.ui, self.normalized, self)
         self.hebrew = HebrewShortcuts(window, self)
+        self.hebrew.translated.connect(self._show_key)
         self.hebrew.enabled = self.settings["hebrew_shortcuts"]
         actions = {}
         for owner, found in window_actions:
@@ -242,6 +253,7 @@ class AnimatorToolsDocker(DockWidget):
     def _tick(self):
         if self.ui is None and not self._connect_ui():
             return
+        self.hebrew.attach()
         wanted = self.settings["ghosts"] or self.settings["trail"]
         if self.overlay is None and wanted:
             self._make_overlay()
@@ -299,6 +311,9 @@ class AnimatorToolsDocker(DockWidget):
         if view is not None:
             view.showFloatingMessage(text, QIcon(), 1500, 1)
 
+    def _show_key(self, key, result):
+        self.last_key.setText("Hebrew key read as %s: %s" % (key, result))
+
     def run(self, name):
         self._guard(self.commands[name])
 
@@ -321,6 +336,13 @@ class AnimatorToolsDocker(DockWidget):
 
     def clear_frames(self):
         return frames.clear_frames(self.ui, self.undo, self.document())
+
+    def clean_keys(self):
+        document = self.document()
+        node = document.activeNode()
+        if node is None:
+            return "Select a layer first"
+        return cleanup.remove_dead_keys(self.ui, self.undo, document, node)
 
     def delete_curve_keys(self):
         # Without a selection, Krita's command deletes the keys of the current frame.
