@@ -26,6 +26,18 @@
       <isCheckable>false</isCheckable>
       <statusTip></statusTip>
     </Action>
+    <Action name="animator_tools_clean_keys">
+      <icon></icon>
+      <text>Clean Dead Keys</text>
+      <whatsThis></whatsThis>
+      <toolTip>Clean Dead Keys</toolTip>
+      <iconText></iconText>
+      <activationFlags>0</activationFlags>
+      <activationConditions>0</activationConditions>
+      <shortcut></shortcut>
+      <isCheckable>false</isCheckable>
+      <statusTip></statusTip>
+    </Action>
     <Action name="animator_tools_frame_curves">
       <icon></icon>
       <text>Frame Selected Curves</text>

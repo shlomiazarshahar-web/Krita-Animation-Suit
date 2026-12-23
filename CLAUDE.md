@@ -48,6 +48,8 @@ defaults (`krita/krita.action`, `krita/kritamenu.action` and the tools' own shor
 | `Shift+D` | everywhere | Clear Frames |
 | `Shift+G` | everywhere | Transform Onion Skin |
 | `Shift+T` | everywhere | Motion Trail |
+| `Shift+P`, `Shift+V`, `Shift+H` | everywhere | Copy, Paste and Paste Mirrored Pose |
+| `Shift+B` | everywhere | Breakdown |
 | `Del` | timeline | Clear Frames |
 | `Del`, `Backspace` | curves docker | Delete the selected keys |
 | `F` | curves docker | Frame |
