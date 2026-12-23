@@ -30,7 +30,7 @@ tests/krita/exec.sh 6 any_script.py   # runs a script in the Krita that is open
 - Real key presses: `DISPLAY=:91 xdotool key ...` (`:90` for Qt 5), after `setxkbmap il` for a
   Hebrew layout.
 - Known failures on 5.2.2 only: "matrix equals Krita's" and "ghost overlaps the real frame"
-  (5.2 calculates masks in another way), and now and then "one undo reverts style".
+  (5.2 calculates masks in another way), "S sets key" (the active layer changes late), and now and then "one undo reverts style".
 
 ## Check for every feature
 

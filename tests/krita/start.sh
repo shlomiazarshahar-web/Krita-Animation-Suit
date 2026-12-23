@@ -7,8 +7,11 @@ H=/work/h$v; D=$((85 + v)); P=""
 for p in $(pgrep -x krita); do
     tr '\0' '\n' 2>/dev/null < /proc/$p/environ | grep -qx "HOME=$H" && kill $p
 done
+sleep 1
 S=$H/.local/share/krita; mkdir -p $S/pykrita $S/actions $H/.config
 rm -rf $S/pykrita/animator_tools $H/out.txt $H/cmd.py
+# The last run's autosave opens a recovery dialog, which takes the focus.
+rm -f $H/krita-*-autosave.kra $H/.krita-*-autosave.kra /tmp/.krita-*-autosave.kra
 cp -r $root/animator_tools $root/animator_tools.desktop $here/probe $here/probe.desktop $S/pykrita/
 cp $root/actions/*.action $S/actions/
 grep -q '^\[python\]' $H/.config/kritarc 2>/dev/null ||
