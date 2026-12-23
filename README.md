@@ -36,6 +36,8 @@ For the onion skin and the motion trail, select the Transform Mask itself. After
 
 ## Development
 
+The rules for contributors are in [CLAUDE.md](CLAUDE.md), with more in [docs](docs).
+
 `python build.py` creates `dist/animator_tools.zip`, which holds only the plugin.
 
 Krita's Python API does not cover the timeline and the curves docker, so the plugin reaches them through Qt. The numbers in `animator_tools/kritaui.py` come from the source code of Krita 5.3.5. If a later version changes them, update them there.
