@@ -18,6 +18,9 @@ CHANNELS = ("main", "test")
 API = "https://api.github.com/repos/shlomiazarshahar-web/Krita-Animation-Suit/commits/"
 ARCHIVE = "https://codeload.github.com/shlomiazarshahar-web/Krita-Animation-Suit/zip/"
 PLUGIN = os.path.dirname(os.path.abspath(__file__))
+# Exists while an automatic check runs. If it is there when Krita starts, the last check
+# did not end, perhaps because Krita crashed. Then the next start must be a safe one.
+RUNNING = os.path.join(PLUGIN, "update_check.running")
 
 
 class UpdateError(Exception):
@@ -137,7 +140,7 @@ class Updater(QObject):
         self.busy = False
         self.checked = False
         self.last_message = ""
-        self.network = None
+        self.network = self.reply = self.done = None
 
     def start_automatic(self):
         """The check when Krita starts."""
@@ -150,6 +153,15 @@ class Updater(QObject):
             self._say("This is a trial build of %s. It does not update by itself"
                       % self.running["branch"])
             return
+        if os.path.exists(RUNNING):
+            self._clear_running()
+            self._say("The last automatic check did not finish, so this one was skipped. "
+                      "You can use Check for Updates")
+            return
+        try:
+            open(RUNNING, "w").close()
+        except OSError:
+            pass  # The check itself needs no such file.
         self.check()
 
     def needs_confirmation(self):
@@ -227,26 +239,35 @@ class Updater(QObject):
     def _get(self, url, done):
         if self.network is None:
             self.network = QNetworkAccessManager(self)
+            self.network.finished.connect(self._received)
         request = QNetworkRequest(QUrl(url))
         # GitHub refuses requests without a user agent.
         request.setRawHeader(b"User-Agent", b"animator-tools-updater")
         request.setAttribute(QNetworkRequest.Attribute.RedirectPolicyAttribute,
                              QNetworkRequest.RedirectPolicy.NoLessSafeRedirectPolicy)
         request.setTransferTimeout(30000)
-        reply = self.network.get(request)
+        self.done = done
+        self.reply = self.network.get(request)
 
-        def finished():
-            status = reply.attribute(
-                QNetworkRequest.Attribute.HttpStatusCodeAttribute)
-            failed = reply.error() != QNetworkReply.NetworkError.NoError
-            error = reply.errorString() if failed else ""
-            data = bytes(reply.readAll())
-            reply.deleteLater()
-            done(status, data, error)
+    def _received(self, reply):
+        # Not a function connected to the reply itself: Python's garbage collector
+        # clears that one while Qt still calls it, which crashes Krita.
+        done, self.done, self.reply = self.done, None, None
+        status = reply.attribute(QNetworkRequest.Attribute.HttpStatusCodeAttribute)
+        failed = reply.error() != QNetworkReply.NetworkError.NoError
+        error = reply.errorString() if failed else ""
+        data = bytes(reply.readAll())
+        reply.deleteLater()
+        done(status, data, error)
 
-        reply.finished.connect(finished)
+    def _clear_running(self):
+        try:
+            os.remove(RUNNING)
+        except OSError:
+            pass
 
     def _finish(self, text):
+        self._clear_running()
         self._set_busy(False)
         self._say(text)
 
