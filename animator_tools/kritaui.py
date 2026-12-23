@@ -4,6 +4,8 @@ The dockers are ordinary Qt widgets, and their models answer to numeric roles.
 The numbers below come from KisTimeBasedItemModel.h, KisAnimCurvesModel.h,
 KisAnimTimelineFramesModel.h and KisAnimCurvesChannelsModel.h of Krita 5.3.5.
 """
+from contextlib import contextmanager
+
 from krita import Krita
 
 from .qt import *
@@ -82,6 +84,7 @@ class AnimationUi:
                     self.timeline, self.tree):
             raise RuntimeError("Krita's animation dockers have changed")
         self.model = self.curves.model()
+        self.added_keys = False  # Read by UndoGroups.
         self.frame_box = None
         for box in curves.findChildren(QSpinBox):
             if box.prefix().startswith("#"):
@@ -107,6 +110,8 @@ class AnimationUi:
         return self.model.index(row, time).data(role)
 
     def set(self, row, time, role, value):
+        if role == SCALAR_VALUE and not self.get(row, time, KEY_EXISTS):
+            self.added_keys = True
         return self.model.setData(self.model.index(row, time), value, role)
 
     def is_visible(self, row):
@@ -144,6 +149,98 @@ class AnimationUi:
                 colors.add(index.data(TREE_CURVE_COLOR).name())
         return colors
 
+    def curve_layers(self):
+        """[(name, {channel id: row})] of the layers whose curves are listed."""
+        # The list of layers and the curves have only the color in common.
+        rows = {self.get(row, 0, CURVE_COLOR).name(): row for row in self.rows()}
+        model, result = self.tree.model(), []
+        for i in range(model.rowCount()):
+            node = model.index(i, 0)
+            found = [rows[model.index(j, 0, node).data(TREE_CURVE_COLOR).name()]
+                     for j in range(model.rowCount(node))]
+            result.append((node.data(), {self.get(row, 0, CHANNEL_ID): row
+                                         for row in found}))
+        return result
+
+    def edit_curves(self, edit):
+        """Run edit(), which changes curves with set(), as one undo command.
+
+        Krita's interpolation actions open an undo command, set the mode of each
+        selected key and close it. The model reports each change at once, and what
+        is set from inside that report joins the open command. So this sets one key
+        to the mode that it already has, and edits meanwhile.
+        """
+        row, time = next((row, self.key_times(row)[0]) for row in self.rows()
+                         if self.key_times(row))
+        mode = {CONSTANT: "constant", LINEAR: "linear", BEZIER: "bezier"}[
+            self.get(row, time, INTERPOLATION)]
+        errors, started = [], []
+
+        def run(*_):
+            if not started:
+                started.append(True)
+                try:
+                    edit()
+                except Exception as error:
+                    errors.append(error)
+        selection = self.curves.selectionModel()
+        selected = [(i.row(), i.column()) for i in selection.selectedIndexes()]
+        selection.select(self.model.index(row, time), CLEAR_AND_SELECT)
+        self.model.dataChanged.connect(run)
+        try:
+            trigger("interpolation_" + mode)
+        finally:
+            self.model.dataChanged.disconnect(run)
+            selection.clearSelection()
+            for row, time in selected:
+                selection.select(self.model.index(row, time), SELECT)
+        if errors:
+            raise errors[0]
+        if not started:
+            edit()
+
+    def show_layer(self, document, node):
+        """Select a layer, so that its curves are listed. Returns {channel id: row}."""
+        layers = self.curve_layers()
+        if (len(layers) != 1 or layers[0][0] != node.name()
+                or document.activeNode().uniqueId() != node.uniqueId()):
+            document.setActiveNode(node)
+            QCoreApplication.sendPostedEvents()
+            layers = self.curve_layers()
+        if len(layers) != 1 or layers[0][0] != node.name():
+            return None
+        return layers[0][1]
+
+    @contextmanager
+    def keep_layer_selection(self, document):
+        """Bring back the selected layers and the hidden curves after show_layer."""
+        active = document.activeNode()
+        before = self.curve_layers()
+        hidden = {(name, channel) for name, rows in before
+                  for channel, row in rows.items() if not self.is_visible(row)}
+        view = self.main_window.findChild(QTreeView, "listLayers")
+        chosen = [QPersistentModelIndex(i)
+                  for i in view.selectionModel().selectedRows()] if view else []
+        try:
+            yield
+        finally:
+            after = self.curve_layers()
+            if active is not None and ([n for n, _ in after] != [n for n, _ in before]
+                                       or document.activeNode().uniqueId()
+                                       != active.uniqueId()):
+                document.setActiveNode(active)
+                if len(chosen) > 1:
+                    for index in chosen:
+                        view.selectionModel().select(
+                            QModelIndex(index), SELECT
+                            | QItemSelectionModel.SelectionFlag.Rows)
+                colors = {self.get(rows[channel], 0, CURVE_COLOR).name()
+                          for name, rows in self.curve_layers() for channel in rows
+                          if (name, channel) in hidden}
+                for index in list(self.tree_channels()):
+                    if index.data(TREE_CURVE_COLOR).name() in colors:
+                        self.tree.model().setData(index, False, TREE_CURVE_VISIBLE)
+
     def zoom_time(self, first, last):
         """Show frames first..last in the curves view."""
         header, bar = self.time_header, self.curves.horizontalScrollBar()
@@ -178,6 +275,7 @@ class UndoGroups:
     def __init__(self, ui, document):
         self.ui, self.document = ui, document
         self.groups = []
+        self.skipping = []
         self.busy = False
         app = Krita.instance()
         self.actions = [(app.action("edit_undo"), self._after_undo),
@@ -203,14 +301,19 @@ class UndoGroups:
 
     def __enter__(self):
         self.start = self._position()
+        self.ui.added_keys = False
         return self
 
     def __exit__(self, *_):
         end = self._position()
         if self.start >= 0:
             self.groups = [g for g in self.groups if g[1] <= self.start]
+            self.skipping = [g for g in self.skipping if g[1] <= self.start]
+            group = (self.start, end, self._texts(self.start, end))
             if end > self.start + 1:
-                self.groups.append((self.start, end, self._texts(self.start, end)))
+                self.groups.append(group)
+            if end > self.start and self.ui.added_keys:
+                self.skipping.append(group)
         return False
 
     def _finish(self, action_name, edge):
@@ -236,3 +339,27 @@ class UndoGroups:
 
     def _after_redo(self, *_):
         self._finish("edit_redo", 1)
+        self._repeat_skipped()
+
+    def _repeat_skipped(self):
+        """Bring back keys that Krita's first redo leaves out.
+
+        A key that was added through the curves model is not added again by the
+        first redo of its command, only by the ones after it.
+        """
+        if self.busy:
+            return
+        here = self._position()
+        for group in self.skipping:
+            start, end, texts = group
+            if here == end and self._texts(start, end) == texts:
+                self.busy = True
+                try:
+                    self.skipping.remove(group)
+                    for name in ("edit_undo", "edit_redo"):
+                        for _ in range(end - start):
+                            settle(self.document())
+                            trigger(name)
+                finally:
+                    self.busy = False
+                break

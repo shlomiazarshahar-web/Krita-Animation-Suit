@@ -50,6 +50,66 @@
       <isCheckable>true</isCheckable>
       <statusTip></statusTip>
     </Action>
+    <Action name="animator_tools_blocking">
+      <icon></icon>
+      <text>Switch Blocking / Spline</text>
+      <whatsThis></whatsThis>
+      <toolTip>Switch Blocking / Spline</toolTip>
+      <iconText></iconText>
+      <activationFlags>0</activationFlags>
+      <activationConditions>0</activationConditions>
+      <shortcut></shortcut>
+      <isCheckable>false</isCheckable>
+      <statusTip></statusTip>
+    </Action>
+    <Action name="animator_tools_copy_pose">
+      <icon></icon>
+      <text>Copy Pose</text>
+      <whatsThis></whatsThis>
+      <toolTip>Copy Pose</toolTip>
+      <iconText></iconText>
+      <activationFlags>0</activationFlags>
+      <activationConditions>0</activationConditions>
+      <shortcut>Shift+P</shortcut>
+      <isCheckable>false</isCheckable>
+      <statusTip></statusTip>
+    </Action>
+    <Action name="animator_tools_paste_pose">
+      <icon></icon>
+      <text>Paste Pose</text>
+      <whatsThis></whatsThis>
+      <toolTip>Paste Pose</toolTip>
+      <iconText></iconText>
+      <activationFlags>0</activationFlags>
+      <activationConditions>0</activationConditions>
+      <shortcut>Shift+V</shortcut>
+      <isCheckable>false</isCheckable>
+      <statusTip></statusTip>
+    </Action>
+    <Action name="animator_tools_mirror_pose">
+      <icon></icon>
+      <text>Paste Pose Mirrored</text>
+      <whatsThis></whatsThis>
+      <toolTip>Paste Pose Mirrored</toolTip>
+      <iconText></iconText>
+      <activationFlags>0</activationFlags>
+      <activationConditions>0</activationConditions>
+      <shortcut>Shift+H</shortcut>
+      <isCheckable>false</isCheckable>
+      <statusTip></statusTip>
+    </Action>
+    <Action name="animator_tools_breakdown">
+      <icon></icon>
+      <text>Breakdown</text>
+      <whatsThis></whatsThis>
+      <toolTip>Breakdown</toolTip>
+      <iconText></iconText>
+      <activationFlags>0</activationFlags>
+      <activationConditions>0</activationConditions>
+      <shortcut>Shift+B</shortcut>
+      <isCheckable>false</isCheckable>
+      <statusTip></statusTip>
+    </Action>
     <Action name="animator_tools_ghosts">
       <icon></icon>
       <text>Transform Onion Skin</text>

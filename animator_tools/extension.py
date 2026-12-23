@@ -26,6 +26,11 @@ class AnimatorToolsExtension(Extension):
                 ("clear_frames", "Clear Frames (leave blank)"),
                 ("frame_curves", "Frame Selected Curves"),
                 ("normalize", "Normalized Curves View"),
+                ("blocking", "Switch Blocking / Spline"),
+                ("copy_pose", "Copy Pose"),
+                ("paste_pose", "Paste Pose"),
+                ("mirror_pose", "Paste Pose Mirrored"),
+                ("breakdown", "Breakdown"),
                 ("ghosts", "Transform Onion Skin"),
                 ("trail", "Motion Trail"),
                 ("trail_add", "Add Motion Trail Point")):
