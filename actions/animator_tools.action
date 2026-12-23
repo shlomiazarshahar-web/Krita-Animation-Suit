@@ -98,6 +98,18 @@
       <isCheckable>false</isCheckable>
       <statusTip></statusTip>
     </Action>
+    <Action name="animator_tools_update">
+      <icon></icon>
+      <text>Check for Animator Tools Updates</text>
+      <whatsThis></whatsThis>
+      <toolTip>Check for Animator Tools Updates</toolTip>
+      <iconText></iconText>
+      <activationFlags>0</activationFlags>
+      <activationConditions>0</activationConditions>
+      <shortcut></shortcut>
+      <isCheckable>false</isCheckable>
+      <statusTip></statusTip>
+    </Action>
     <Action name="animator_tools_ease_auto">
       <icon></icon>
       <text>Curve Style: Auto Smooth</text>
