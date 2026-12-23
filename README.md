@@ -15,6 +15,8 @@
 | --- | --- | --- |
 | Set Key | `S` | Adds a keyframe to the current layer. It never erases an existing drawing. |
 | Clear Frames | `Shift+D`, or `Del` in the timeline | Empties the selected frames. All other frames stay in place. |
+| Clean Dead Keys | | In every run of identical drawings, or of curve keys with a flat curve between them, keeps only the first and the last key. It cleans the current layer, or only the selected keys. |
+| Drag selection | Drag on an empty spot of the curves docker | Selects the keys inside the rectangle. Hold `Shift` to add to the selection. |
 | Mark drawings | `Alt+1` Key, `Alt+2` Breakdown, `Alt+3` Inbetween, `Alt+0` none | Colors the selected drawings in the timeline: red, blue or green. |
 | Same Mark | `Alt+Left`, `Alt+Right` | Goes to the previous or next drawing with the same mark, for example from Key to Key. |
 | On 1s, 2s, 3s | | Makes each selected drawing hold 1, 2 or 3 frames. Later drawings of the layer move along, and blank frames keep their length. |
@@ -26,7 +28,7 @@
 | Motion Trail | `Shift+T` | Shows the path of the Transform Mask's anchor point, and of any other points you add. |
 | Shortcuts in Hebrew layout | | Makes Krita's shortcuts work while the keyboard is set to Hebrew. |
 
-You can change the shortcuts in **Settings > Configure Krita > Keyboard Shortcuts**.
+Tools without a shortcut can get one, and the others can be changed, in **Settings > Configure Krita > Keyboard Shortcuts**.
 
 For the onion skin and the motion trail, select the Transform Mask itself. After that they stay visible while you work on its layer.
 

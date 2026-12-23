@@ -25,6 +25,7 @@ class AnimatorToolsExtension(Extension):
         for name, text in (
                 ("key", "Set Key (current layer)"),
                 ("clear_frames", "Clear Frames (leave blank)"),
+                ("clean_keys", "Clean Dead Keys"),
                 ("mark_key", "Mark Drawing: Key"),
                 ("mark_breakdown", "Mark Drawing: Breakdown"),
                 ("mark_inbetween", "Mark Drawing: Inbetween"),
