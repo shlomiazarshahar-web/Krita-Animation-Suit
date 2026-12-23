@@ -21,6 +21,8 @@ Turn off **Update automatically** in the panel to stop this. **Check for Updates
 | --- | --- | --- |
 | Set Key | `S` | Adds a keyframe to the current layer. It never erases an existing drawing. |
 | Clear Frames | `Shift+D`, or `Del` in the timeline | Empties the selected frames. All other frames stay in place. |
+| Clean Dead Keys | | In every run of identical drawings, or of curve keys with a flat curve between them, keeps only the first and the last key. It cleans the current layer, or only the selected keys. |
+| Drag selection | Drag on an empty spot of the curves docker | Selects the keys inside the rectangle. Hold `Shift` to add to the selection. |
 | Delete curve keys | `Del` in the curves docker | Deletes the selected keys. |
 | Frame | `F` in the curves docker | Zooms to the selected curves. |
 | Normalized | `N` in the curves docker | Draws every curve on its own 0 to 1 range, so all of them fit in one view. |
@@ -30,7 +32,7 @@ Turn off **Update automatically** in the panel to stop this. **Check for Updates
 | Shortcuts in Hebrew layout | | Makes Krita's shortcuts work while the keyboard is set to Hebrew. |
 | Check for Updates | | Installs the newest version of the plugin. It takes effect after a restart of Krita. |
 
-You can change the shortcuts in **Settings > Configure Krita > Keyboard Shortcuts**.
+Tools without a shortcut can get one, and the others can be changed, in **Settings > Configure Krita > Keyboard Shortcuts**.
 
 For the onion skin and the motion trail, select the Transform Mask itself. After that they stay visible while you work on its layer.
 

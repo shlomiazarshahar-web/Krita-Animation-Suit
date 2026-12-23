@@ -1,0 +1,16 @@
+p=d.nodeByName("anim"); tl=ui.timeline; tm_=tl.model()
+def put(t,v,x=0):
+    d.setCurrentTime(t); d.waitForDone(); wait(80); A.action("animator_tools_key").trigger(); d.waitForDone(); wait(80)
+    if v: p.setPixelData(bytes([0,0,v,255])*400,x,0,20,20)
+    d.waitForDone()
+for t,v,x in ((0,10,0),(2,10,0),(4,10,0),(6,10,0),(8,90,0),(10,90,0),(12,None,0),(14,None,0),(16,None,0),(18,70,-300),(20,70,-300),(22,70,-200),(24,70,-200)): put(t,v,x)
+r=FR._active_row(tm_)
+def keys(): return [c for c in range(40) if tm_.index(r,c).data(K.FRAME_EXISTS)]
+k0=keys(); ck("setup",k0==list(range(0,25,2)),k0)
+def cols(a,b): tl.selectionModel().select(QItemSelection(tm_.index(r,a),tm_.index(r,b)),K.CLEAR_AND_SELECT); wait(80)
+cols(2,2); import time as _t; t0=_t.time(); at.run("clean_keys"); print(at.status.text(),_t.time()-t0); d.waitForDone(); wait(300)
+ck("dead drawings, off-canvas ones compared too",keys()==[0,6,8,10,12,16,18,20,22,24],keys())
+if ui.history: A.action("edit_undo").trigger(); d.waitForDone(); wait(300); ck("undo drawings",keys()==k0,keys())
+cols(0,4); at.run("clean_keys"); d.waitForDone(); wait(300); ck("selected range only",keys()==[0,4]+k0[3:],keys())
+cols(8,10); at.run("clean_keys"); wait(100); ck("nothing dead",at.status.text()=="No dead keys found" ,at.status.text())
+print("fails",fails)
