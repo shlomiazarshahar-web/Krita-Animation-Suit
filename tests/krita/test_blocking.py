@@ -1,4 +1,5 @@
-"""The switch between Blocking and Spline, on four layers. The last one is locked."""
+"""The switch between Blocking and Spline, on four layers. The last one is locked. Krita 6 only:
+on 5.2.2 a new layer selection shows too late for one script."""
 from animator_tools import blocking as BL
 undo_, redo_ = A.action("edit_undo"), A.action("edit_redo")
 
