@@ -57,6 +57,7 @@ same branch, and replaces the plugin's folder, `.desktop` and `.action` files.
   Don't edit it. Without a commit there are no automatic updates, so a development copy is safe.
 - The network goes through `QNetworkAccessManager`. It does not hold up Krita, and needs no
   threads.
+- An automatic check that did not end, as in a crash, makes the next start skip its check.
 
 ## Style
 
@@ -160,6 +161,13 @@ is partial, and answers from memory are often wrong.
 - When Krita's list of undo steps is full, a new step does not change the position in it.
   `UndoGroups` counts the steps that were dropped. Test a new kind of edit with a full list too.
 - `setCurrentTime` is recorded for undo too, so keep it inside the group.
+### Signals
+
+- Never connect a lambda or an inner function to an object that Python alone holds and that
+  the function itself uses, such as a network reply. The garbage collector clears the
+  function while Qt can still call it, and Krita crashes. Connect a method of an object that
+  lives on. It shows only when a collection happens in between, so test with `gc.collect()`
+  on a fast timer, as `test_update.py` does.
 
 ### Drawing over the canvas
 

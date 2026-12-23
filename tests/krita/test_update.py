@@ -1,6 +1,6 @@
 """The updater. Needs update_server.py running. Replaces the installed plugin in the
 test profile with a changed copy, so start Krita again after it."""
-import io, json, os, shutil, zipfile
+import gc, io, json, os, shutil, zipfile
 import animator_tools.update as U
 HOME = os.path.basename(os.environ["HOME"])
 SRV = "/work/%s/update" % HOME
@@ -8,6 +8,10 @@ shutil.rmtree(SRV, ignore_errors=True)
 os.makedirs(SRV)
 U.API, U.ARCHIVE = "http://127.0.0.1:8099/%s/api/" % HOME, "http://127.0.0.1:8099/%s/zip/" % HOME
 up = U.updater
+# Collecting garbage while a request runs has crashed Krita.
+collect = QTimer()
+collect.timeout.connect(gc.collect)
+collect.start(10)
 PY = os.path.dirname(U.PLUGIN)
 ACTION = os.path.join(os.path.dirname(PY), "actions", "animator_tools.action")
 KEEP = {}
@@ -121,6 +125,16 @@ finally:
     os.rename = real
 ck("rolled back", disk() == first and U.read_build()["commit"] == "aaa1" and clean())
 
+set_build("aaa1", "main")
+head("aaa1", "main")
+open(U.RUNNING, "w").close()
+up.start_automatic()
+ck("check after a crash is skipped", not up.busy and "skipped" in up.last_message, up.last_message)
+up.checked = False
+up.start_automatic()
+ck("marked while running", os.path.exists(U.RUNNING))
+ck("mark is removed", finish() == "The plugin is up to date" and not os.path.exists(U.RUNNING))
+
 # A real update, by itself, on the test branch. A file that is gone must go.
 set_build("aaa1", "test")
 open(os.path.join(U.PLUGIN, "gone.py"), "w").close()
@@ -141,4 +155,5 @@ up.check()
 ck("test branch gone, back to main", finish() == "The plugin is up to date"
    and U.read_build()["branch"] == "main", (up.last_message, U.read_build()))
 ck("action exists", Application.action("animator_tools_update") is not None)
+collect.stop()
 print("failed:", fails)
