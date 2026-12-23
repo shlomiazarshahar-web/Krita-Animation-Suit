@@ -97,6 +97,8 @@ def _pick(view, cells):
 
 def remove_dead_keys(ui, undo, document, node):
     """Clean the current layer: its drawings, and its curves. Returns a message."""
+    if node.locked():
+        return "The layer is locked"
     document.waitForDone()
     row, drawings = _dead_drawings(ui, document, node)
     curves = _dead_curve_keys(ui)

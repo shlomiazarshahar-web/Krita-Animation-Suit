@@ -14,8 +14,23 @@ show whether Krita accepts what the plugin does.
 Krita 5.2 has older animation code. If something fails only there, find out whether Qt 5
 is the reason before you add a workaround.
 
-Krita needs a display: on a server, run it under Xvfb. If the repository has a `tests/`
-folder, use the setup and the scripts there, and add yours to it.
+The setup and the scripts are in `tests/krita`. Add yours there, as `test_<feature>.py`.
+
+```
+tests/krita/setup.sh                  # once, as root on Ubuntu 24.04: installs both Kritas
+tests/krita/start.sh 6                # copies the plugin in and (re)starts Krita 6.0.5. 5 is Qt 5
+tests/krita/run.sh 6 tests/krita/test_curves.py
+tests/krita/exec.sh 6 any_script.py   # runs a script in the Krita that is open
+```
+
+- `run.sh` makes a new document `d` with a layer `n` and a Transform Mask `m`, and loads
+  `helpers.py`: `ck(name, passed)`, `key(widget, key)`, `wait(ms)`, `at` (the docker), `ui`.
+- After `setActiveNode` on 5.2.2, continue in the next script. `test_drawings_*` are an example.
+- `test_overlay.py` needs `test_curves.py` before it, in the same `run.sh`.
+- Real key presses: `DISPLAY=:91 xdotool key ...` (`:90` for Qt 5), after `setxkbmap il` for a
+  Hebrew layout.
+- Known failures on 5.2.2 only: "matrix equals Krita's" and "ghost overlaps the real frame"
+  (5.2 calculates masks in another way), and now and then "one undo reverts style".
 
 ## Check for every feature
 
