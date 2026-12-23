@@ -4,7 +4,8 @@ The curves docker knows only the selected layers, and not the masks on them. So 
 moves frames in the timeline, which can move everything a layer has in one command.
 """
 from . import kritaui as k
-from .qt import QByteArray, QDataStream, QIODevice, QMimeData, Qt, QTimer
+from .drawings import DrawnLayer
+from .qt import Qt, QTimer
 
 
 def layer_order(root):
@@ -45,37 +46,6 @@ def _key_frames(model, row):
     drawn = [t for t in frames if model.index(row, t).data(k.FRAME_EXISTS)]
     return ([t for t in frames if model.index(row, t).data(k.FRAME_EXISTS)
              or model.index(row, t).data(k.KEY_EXISTS)], drawn)
-
-
-def _drop(ui, document, node, row, frames, offset, action):
-    """Drop frames of a layer on the same layer, as a drag in the timeline does.
-
-    The format is that of KisAnimTimelineFramesModel::mimeDataExtended.
-    """
-    def raw(uuid):
-        return uuid.toRfc4122()
-
-    data = QByteArray()
-    stream = QDataStream(data, QIODevice.OpenModeFlag.WriteOnly)
-    # The place of the drop, counted from the base, must be a frame that exists.
-    base = max(-offset, 0)
-    root = raw(document.rootNode().uniqueId())
-    stream.writeInt32(root.size())
-    stream.writeRawData(bytes(root))
-    for number in (len(frames), row, base):
-        stream.writeInt32(number)
-    for t in frames:
-        stream.writeInt32(0)
-        stream.writeInt32(t - base)
-        uuid = raw(node.uniqueId())
-        stream.writeInt32(uuid.size())
-        stream.writeRawData(bytes(uuid))
-    stream.writeInt32(0)  # UndefinedPolicy: the drop action decides.
-    mime = QMimeData()
-    mime.setData("application/x-krita-frame", data)
-    model = ui.timeline.model()
-    model.dropMimeData(mime, action, -1, -1, model.index(row, base + offset))
-    k.settle(document)
 
 
 def overlap(ui, undo, document, nodes, step, from_bottom, say):
@@ -153,18 +123,20 @@ def _move(ui, undo, document, order, groups, rows, step):
             if frames[0] + place * step < 0:
                 return ('"%s" has a key on frame %d, so it cannot start %d frames earlier'
                         % (part.name(), frames[0], -place * step))
+    last = max(frames[-1] + place * step for place, (_, moves) in enumerate(animated)
+               for _, _, frames, _ in moves)
     with undo:
-        ui.extend_animation(document, max(
-            frames[-1] + place * step for place, (_, moves) in enumerate(animated)
-            for _, _, frames, _ in moves))
+        if last > document.fullClipRangeEndTime():
+            # Redo has to start with a step that puts no key there. See UndoGroups.
+            DrawnLayer(ui, document, animated[0][1][0][1]).move([0], 0)
         for place, (_, moves) in enumerate(animated):
             offset = place * step
-            for part, row, frames, drawn in moves:
+            for _, row, frames, drawn in moves:
                 if not offset:
                     continue
-                _drop(ui, document, part, row, frames, offset, Qt.DropAction.MoveAction)
+                layer = DrawnLayer(ui, document, row)
+                layer.move(frames, offset)
                 if drawn and drawn[0] == 0:
                     # Krita leaves frame 0 blank. Show the first drawing from the start.
-                    _drop(ui, document, part, row, [offset], -offset,
-                          Qt.DropAction.LinkAction)
+                    layer.clone(offset, 0)
     return None

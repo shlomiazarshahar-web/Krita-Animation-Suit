@@ -132,6 +132,15 @@ def run(t):
     end = yield from state()
     t.check("button", (end["a long mask name a"], end["a long mask name b"]),
             (start["a long mask name a"], moved(start["a long mask name b"], 50)))
+    clip_end = document.fullClipRangeEndTime()
+    t.check("button: the clip is long enough", clip_end >= 70)
+    for _ in range(2):
+        t.press("edit_undo")
+        now = yield from state()
+        t.check("button: undo", (now, document.fullClipRangeEndTime()), (start, 60))
+        t.press("edit_redo")
+        now = yield from state()
+        t.check("button: redo", (now, document.fullClipRangeEndTime()), (end, clip_end))
     t.press("edit_undo")
 
     # Nested groups: the outer one leads, and each brings only what is not selected.

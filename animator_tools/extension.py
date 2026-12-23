@@ -2,6 +2,7 @@ from krita import Extension
 
 EASES = ("auto", "in_out", "in", "out", "strong", "overshoot", "anticipate",
          "linear", "hold")
+HOLDS = (1, 2, 3)
 
 
 # [(main window, {name: action})]. Each window's docker looks up its own actions here.
@@ -25,6 +26,12 @@ class AnimatorToolsExtension(Extension):
                 ("key", "Set Key (current layer)"),
                 ("clear_frames", "Clear Frames (leave blank)"),
                 ("clean_keys", "Clean Dead Keys"),
+                ("mark_key", "Mark Drawing: Key"),
+                ("mark_breakdown", "Mark Drawing: Breakdown"),
+                ("mark_inbetween", "Mark Drawing: Inbetween"),
+                ("mark_none", "Mark Drawing: None"),
+                ("mark_previous", "Previous Drawing with the Same Mark"),
+                ("mark_next", "Next Drawing with the Same Mark"),
                 ("frame_curves", "Frame Selected Curves"),
                 ("loop", "Loop Selected Keys"),
                 ("retime", "Retime Selected Keys"),
@@ -43,3 +50,6 @@ class AnimatorToolsExtension(Extension):
             actions["ease_" + ease] = window.createAction(
                 "animator_tools_ease_" + ease,
                 "Curve Style: " + ease.replace("_", " ").title(), menu)
+        for length in HOLDS:
+            actions["hold_%d" % length] = window.createAction(
+                "animator_tools_hold_%d" % length, "Hold Drawings: On %ds" % length, menu)

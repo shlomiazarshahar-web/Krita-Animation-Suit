@@ -16,17 +16,20 @@ def run(t):
             ui.set(row, time, k.INTERPOLATION, k.BEZIER)
             ui.set(row, time, k.RIGHT_TANGENT, QPointF(1, 2))
 
+    def state():
+        return t.curves(), t.document.fullClipRangeEndTime()
+
     def step(name, change):
-        before = t.curves()
+        before = state()
         change()
         t.wait()
-        after = t.curves()
+        after = state()
         t.check(name + ": changed", before != after)
         for turn in range(2):
             t.press("edit_undo")
-            t.check("%s: undo %d" % (name, turn), t.curves(), before)
+            t.check("%s: undo %d" % (name, turn), state(), before)
             t.press("edit_redo")
-            t.check("%s: redo %d" % (name, turn), t.curves(), after)
+            t.check("%s: redo %d" % (name, turn), state(), after)
 
     def group(value):
         with undo:

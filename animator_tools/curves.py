@@ -132,9 +132,12 @@ def replace_keys(ui, undo, document, changes):
     gone = {row: [t for t in old[row] if t not in keys] for row, keys in changes.items()}
     last = max(t for keys in changes.values() for t in keys)
     with ui.frames_up_to(last), undo:
-        ui.extend_animation(document, last)
+        if last > document.fullClipRangeEndTime():
+            # Redo has to start with a step that adds no key there. See UndoGroups.
+            ui.edit_curves(lambda: None)
         # Write first: edit_curves needs a curve that has a key.
         ui.edit_curves(edit)
+        k.settle(document)
         if any(gone.values()):
             select_keys(ui, gone)
             k.trigger("remove_scalar_keyframe")
