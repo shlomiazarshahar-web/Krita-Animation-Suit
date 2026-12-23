@@ -17,10 +17,9 @@ for name, keys in defaults.items():
     ck("%s belongs only to %s" % (keys, name), owners.get(keys) == [name], owners.get(keys))
 
 ran = []
-def follow(name):
-    A.action(name).triggered.connect(lambda *_: ran.append(name))
-for name in defaults:
-    follow(name)
+listeners = {name: (lambda *_, n=name: ran.append(n)) for name in defaults}
+for name, listener in listeners.items():
+    A.action(name).triggered.connect(listener)
 canvas = at._canvas_widget()
 canvas.setFocus()
 wait(200)
@@ -44,6 +43,8 @@ for name, keys in defaults.items():
         ran.clear()
         press_letter(keys[-1], code, none if keys == "S" else shift)
         ck("%s in Hebrew runs %s" % (keys, name), ran == [name], (ran, at.last_key.text()))
+for name, listener in listeners.items():
+    A.action(name).triggered.disconnect(listener)
 for name, value in DEFAULTS.items():
     if name in at.checks:
         at.checks[name].setChecked(value)

@@ -30,8 +30,8 @@ for e in ("in_out","in","out","strong","overshoot","anticipate","auto","hold","l
 ck("linear restores",vals('pos_x')==base)
 sel(('pos_x',0),('pos_x',12)); A.action("animator_tools_ease_strong").trigger(); wait(30)
 if ui.history:
-    A.action("edit_undo").trigger(); wait(100); ck("one undo reverts style",vals('pos_x')==base and ui.get(R['pos_x'],0,K.INTERPOLATION)==1,vals('pos_x'))
-    A.action("edit_redo").trigger(); wait(100); ck("one redo",vals('pos_x')!=base and ui.get(R['pos_x'],12,K.LEFT_TANGENT) is not None)
+    idle(); A.action("edit_undo").trigger(); wait(100); ck("one undo reverts style",vals('pos_x')==base and ui.get(R['pos_x'],0,K.INTERPOLATION)==1,vals('pos_x'))
+    idle(); A.action("edit_redo").trigger(); wait(100); ck("one redo",vals('pos_x')!=base and ui.get(R['pos_x'],12,K.LEFT_TANGENT) is not None)
 sel(('pos_x',0),('pos_x',12),('pos_x',24),('pos_y',0),('pos_y',12),('pos_y',24),('rotation_z',0),('rotation_z',12),('rotation_z',24)); A.action("animator_tools_ease_auto").trigger(); wait(50); print(vals('pos_x'),vals('pos_y'))
 cd_=ui.curves_docker; tddock=qw.findChild(QDockWidget,"TimelineDocker")
 for x in ("OnionSkinsDocker",): qw.findChild(QDockWidget,x).hide()
@@ -44,7 +44,7 @@ qw.grab().save(os.path.join(os.environ['HOME'],'native.png'))
 key(ui.curves,Qt.Key.Key_N); wait(300); ck("N normalizes",at.normalized.enabled)
 sel(('scale_x',24)); key(ui.curves,Qt.Key.Key_Delete); wait(100)
 ck("Del removes only that key",ui.key_times(R['scale_x'])==[0,12] and ui.key_times(R['pos_x'])==[0,12,24])
-A.action("edit_undo").trigger(); d.waitForDone(); wait(100); ck("undo del",ui.key_times(R['scale_x'])==[0,12,24])
+idle(); A.action("edit_undo").trigger(); d.waitForDone(); wait(100); ck("undo del",ui.key_times(R['scale_x'])==[0,12,24])
 sm.clearSelection(); key(ui.curves,Qt.Key.Key_Delete); ck("Del w/o selection harmless",ui.key_times(R['pos_x'])==[0,12,24])
 # mouse in normalized mode
 nv=at.normalized; nv._load(); w=nv.viewport
@@ -61,6 +61,6 @@ drag(a,a+QPointF(3*sz,-h*.5)); s=ui.selected_keys(); print(s,ui.key_times(R['pos
 hit=[r for r in s]
 ck("drag moved key 12->15",len(hit)==1 and ui.key_times(hit[0])==[0,15,24],(s,[ui.key_times(r) for r in ui.rows()]))
 for i in range(1):
-    if ui.history: A.action("edit_undo").trigger(); d.waitForDone(); wait(200); ck("one undo reverts drag",all(ui.key_times(r)==[0,12,24] for r in ui.rows()),[ui.key_times(r) for r in ui.rows()])
+    if ui.history: idle(); A.action("edit_undo").trigger(); d.waitForDone(); wait(200); ck("one undo reverts drag",all(ui.key_times(r)==[0,12,24] for r in ui.rows()),[ui.key_times(r) for r in ui.rows()])
 drag(QPointF(nv._x(10),2),QPointF(nv._x(14),w.height()-2)); ck("rubber band",set(sum(ui.selected_keys().values(),[]))=={12} and len(ui.selected_keys())==9,ui.selected_keys())
 sm.clearSelection(); qw.grab().save(os.path.join(os.environ['HOME'],'norm.png'))

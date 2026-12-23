@@ -151,6 +151,8 @@ is partial, and answers from memory are often wrong.
   `UndoGroups` repairs that, so wrap such edits in `with undo:` even if they are one command.
 - Undo and redo run in the background. Call `kritaui.settle` before you read the result.
 - Krita counts a change of the current frame as an undo step.
+- Krita ignores undo, without a message, while it renders frames in the background. That can
+  take a second after an edit. In tests, call `idle()` before undo.
 - This relies on the list in Krita's undo history docker. Test undo **and** redo.
 
 - A key after the end of the clip makes the clip longer, with an undo command of its own
@@ -161,6 +163,7 @@ is partial, and answers from memory are often wrong.
 - When Krita's list of undo steps is full, a new step does not change the position in it.
   `UndoGroups` counts the steps that were dropped. Test a new kind of edit with a full list too.
 - `setCurrentTime` is recorded for undo too, so keep it inside the group.
+
 ### Signals
 
 - Never connect a lambda or an inner function to an object that Python alone holds and that
