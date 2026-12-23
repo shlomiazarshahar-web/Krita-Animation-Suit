@@ -17,6 +17,9 @@ is the reason before you add a workaround.
 Krita needs a display: on a server, run it under Xvfb. If the repository has a `tests/`
 folder, use the setup and the scripts there, and add yours to it.
 
+Tools that are used on the canvas have their scripts in `tests/canvas`. `run.sh` there runs
+each script in a Krita of its own, with a real mouse, and all of them at the same time.
+
 ## Check for every feature
 
 - [ ] The result itself: read the keys, values, tangents or pixels back and compare them

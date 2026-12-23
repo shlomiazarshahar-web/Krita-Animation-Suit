@@ -82,6 +82,7 @@ class AnimationUi:
                     self.timeline, self.tree):
             raise RuntimeError("Krita's animation dockers have changed")
         self.model = self.curves.model()
+        self.added_key = False
         self.frame_box = None
         for box in curves.findChildren(QSpinBox):
             if box.prefix().startswith("#"):
@@ -107,6 +108,8 @@ class AnimationUi:
         return self.model.index(row, time).data(role)
 
     def set(self, row, time, role, value):
+        if role == SCALAR_VALUE and not self.get(row, time, KEY_EXISTS):
+            self.added_key = True  # For UndoGroups.
         return self.model.setData(self.model.index(row, time), value, role)
 
     def is_visible(self, row):
@@ -173,11 +176,15 @@ class UndoGroups:
     Python cannot open an undo macro in Krita, so each edit of a curve is an undo
     command of its own. This remembers which commands belong together and, when undo
     or redo stops inside such a group, goes on to its edge.
+
+    It also works around an error in Krita: the first redo of a key that was added
+    through the curves model does nothing, and only the second one adds the key.
     """
 
     def __init__(self, ui, document):
         self.ui, self.document = ui, document
         self.groups = []
+        self.unsafe = []  # Groups that added a key and were not redone yet.
         self.busy = False
         app = Krita.instance()
         self.actions = [(app.action("edit_undo"), self._after_undo),
@@ -203,14 +210,18 @@ class UndoGroups:
 
     def __enter__(self):
         self.start = self._position()
+        self.ui.added_key = False
         return self
 
     def __exit__(self, *_):
         end = self._position()
         if self.start >= 0:
             self.groups = [g for g in self.groups if g[1] <= self.start]
+            self.unsafe = [g for g in self.unsafe if g in self.groups]
             if end > self.start + 1:
                 self.groups.append((self.start, end, self._texts(self.start, end)))
+                if self.ui.added_key:
+                    self.unsafe.append(self.groups[-1])
         return False
 
     def _finish(self, action_name, edge):
@@ -218,18 +229,26 @@ class UndoGroups:
             return
         self.busy = True
         try:
-            for start, end, texts in self.groups:
+            for group in self.groups:
+                start, end, texts = group
                 here = self._position()
                 if start < here < end and self._texts(start, end) == texts:
-                    for _ in range(end - start):
-                        if self._position() == (start, end)[edge]:
-                            break
-                        # Krita ignores undo while the image is still updating.
-                        settle(self.document())
-                        Krita.instance().action(action_name).trigger()
+                    self._go_to(action_name, (start, end)[edge], end - start)
+                    if action_name == "edit_redo" and group in self.unsafe:
+                        self.unsafe.remove(group)
+                        self._go_to("edit_undo", start, end - start)
+                        self._go_to("edit_redo", end, end - start)
                     break
         finally:
             self.busy = False
+
+    def _go_to(self, action_name, position, most):
+        for _ in range(most):
+            if self._position() == position:
+                break
+            # Krita ignores undo while the image is still updating.
+            settle(self.document())
+            Krita.instance().action(action_name).trigger()
 
     def _after_undo(self, *_):
         self._finish("edit_undo", 0)

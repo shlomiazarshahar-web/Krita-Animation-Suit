@@ -25,7 +25,8 @@ EASE_LABELS = {
 DEFAULTS = {
     "normalize": False, "ghosts": False, "trail": False,
     "ghost_before": 3, "ghost_after": 3, "ghost_step": 2, "ghost_keys": False,
-    "ghost_opacity": 45, "trail_range": 0,
+    "ghost_opacity": 45, "trail_range": 0, "trail_edit": False,
+    "shift_trace": False, "shift_move": False, "shift_opacity": 50,
     "hebrew_shortcuts": True,
 }
 
@@ -42,6 +43,8 @@ class AnimatorToolsDocker(DockWidget):
                                   for key, value in saved.items() if key in DEFAULTS})
         except (ValueError, TypeError, AttributeError):
             pass
+        # These take the pointer on the canvas, so they never start switched on.
+        self.settings["trail_edit"] = self.settings["shift_move"] = False
         self.ui = self.undo = self.normalized = self.overlay = None
         self.hebrew = None
         self.checks = {}
@@ -104,6 +107,11 @@ class AnimatorToolsDocker(DockWidget):
         box, inside = self._group("Motion Trail")
         inside.addWidget(self._check("Show", "trail",
                                      "Path of the Transform Mask's anchor point (Shift+T)"))
+        inside.addWidget(self._check("Edit", "trail_edit",
+                                     "Drag a point of the path on the canvas, and the "
+                                     "position curves follow. White dots are keys. Dragging "
+                                     "another dot adds a key. Shift keeps to one axis "
+                                     "(Shift+E)"))
         row = QHBoxLayout()
         row.addWidget(self._button("Add Point", "trail_add",
                                    "Then click a point on the canvas to follow it too"))
@@ -116,6 +124,23 @@ class AnimatorToolsDocker(DockWidget):
         reach.setSpecialValueText("All frames")
         reach.setToolTip("Frames to show on each side of the current one")
         form.addRow("Range", reach)
+        inside.addLayout(form)
+        layout.addWidget(box)
+
+        box, inside = self._group("Shift && Trace")
+        row = QHBoxLayout()
+        row.addWidget(self._check("Show", "shift_trace",
+                                  "The drawings before and after the current one, on top of "
+                                  "the canvas (Shift+Q). Turn Krita's own onion skin off"))
+        row.addWidget(self._check("Move", "shift_move",
+                                  "Drag a drawing to move it, and its round handle to "
+                                  "rotate it. Click where two overlap to switch. Turn this "
+                                  "off to draw. The real drawings stay as they are (Shift+A)"))
+        row.addWidget(self._button("Reset", "shift_reset",
+                                   "Put the shifted drawings back in place"))
+        inside.addLayout(row)
+        form = QFormLayout()
+        form.addRow("Opacity", self._spin("shift_opacity", 5, 100, " %"))
         inside.addLayout(form)
         layout.addWidget(box)
 
@@ -134,7 +159,8 @@ class AnimatorToolsDocker(DockWidget):
         self.setWidget(scroll)
         self.commands = {
             "key": self.set_key, "clear_frames": self.clear_frames,
-            "frame_curves": self.frame_curves, "trail_add": self.add_trail_point}
+            "frame_curves": self.frame_curves, "trail_add": self.add_trail_point,
+            "shift_reset": self.reset_shift}
         for ease in EASES:
             self.commands["ease_" + ease] = lambda e=ease: self.apply_ease(e)
 
@@ -242,7 +268,8 @@ class AnimatorToolsDocker(DockWidget):
     def _tick(self):
         if self.ui is None and not self._connect_ui():
             return
-        wanted = self.settings["ghosts"] or self.settings["trail"]
+        wanted = (self.settings["ghosts"] or self.settings["trail"]
+                  or self.settings["shift_trace"])
         if self.overlay is None and wanted:
             self._make_overlay()
         if self.overlay is not None:
@@ -252,7 +279,7 @@ class AnimatorToolsDocker(DockWidget):
         view, widget = self._view(), self._canvas_widget()
         if view is None or view.document() is None or widget is None:
             return
-        self.overlay = Overlay(widget, view, self.ui, self.settings)
+        self.overlay = Overlay(widget, view, self.ui, self.settings, self.undo)
 
     # ---- keyboard -----------------------------------------------------------
 
@@ -308,6 +335,12 @@ class AnimatorToolsDocker(DockWidget):
             self.normalized.set_enabled(on)
         elif name == "hebrew_shortcuts" and self.hebrew is not None:
             self.hebrew.enabled = on
+        # A tool that is dragged on the canvas also needs to be visible.
+        for shown, dragged in (("trail", "trail_edit"), ("shift_trace", "shift_move")):
+            if name == dragged and on:
+                self.checks[shown].setChecked(True)
+            elif name == shown and not on:
+                self.checks[dragged].setChecked(False)
 
     def set_key(self):
         document = self.document()
@@ -340,6 +373,11 @@ class AnimatorToolsDocker(DockWidget):
         if not count:
             return "Select two or more keys in the curves docker first"
         return None
+
+    def reset_shift(self):
+        if self.overlay is None:
+            return "Turn on Shift & Trace first"
+        return self.overlay.shift_trace.reset()
 
     def add_trail_point(self):
         if self.overlay is None:

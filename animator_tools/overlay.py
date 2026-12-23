@@ -6,6 +6,8 @@ from krita import Krita
 from . import mask as masks
 from . import pixels
 from .qt import *
+from .shift_trace import ShiftTrace
+from .trail_edit import TrailEditor
 
 ANNOTATION = "animator_tools_trail_points"
 TRAIL_COLORS = ("#ffb300", "#26c6da", "#ec407a", "#9ccc65", "#ab47bc", "#ff7043")
@@ -17,7 +19,7 @@ class Overlay(QWidget):
 
     picked = pyqtSignal()
 
-    def __init__(self, canvas_widget, view, ui, settings):
+    def __init__(self, canvas_widget, view, ui, settings, undo):
         super().__init__(canvas_widget)
         self.canvas_widget, self.view = canvas_widget, view
         self.ui, self.settings = ui, settings
@@ -45,6 +47,8 @@ class Overlay(QWidget):
         for signal in (self.model.dataChanged, self.model.rowsInserted,
                        self.model.rowsRemoved):
             signal.connect(self._curves_changed)
+        self.trail_editor = TrailEditor(self, undo)
+        self.shift_trace = ShiftTrace(self)
         self.resize(canvas_widget.size())
         self.hide()
 
@@ -55,6 +59,8 @@ class Overlay(QWidget):
                            self.model.rowsRemoved):
                 signal.disconnect(self._curves_changed)
             self.hide()
+            self.trail_editor.close()
+            self.shift_trace.close()
             self.setParent(None)
             self.deleteLater()
         except (RuntimeError, TypeError):
@@ -78,6 +84,9 @@ class Overlay(QWidget):
     # ---- state --------------------------------------------------------------
 
     def active(self):
+        return self._needs_mask() or self.settings["shift_trace"]
+
+    def _needs_mask(self):
         return self.settings["ghosts"] or self.settings["trail"] or self.picking
 
     def reload_pixels(self):
@@ -104,6 +113,8 @@ class Overlay(QWidget):
             document = self.view.document()
             if not self.active() or document is None or self.ui.is_playing():
                 self.hide()
+                self.trail_editor.input.hide()
+                self.shift_trace.input.hide()
                 self.state = None
                 return
             node = document.activeNode()
@@ -114,11 +125,14 @@ class Overlay(QWidget):
                      document.currentTime(), document.fullClipRangeStartTime(),
                      document.fullClipRangeEndTime(), self.size().width(),
                      self.size().height(), m.m11(), m.m12(), m.m21(), m.m22(),
-                     m.m31(), m.m32())
+                     m.m31(), m.m32(), self.trail_editor.state(mask),
+                     self.shift_trace.state())
             if state == self.state and self.isVisible():
                 return
             self.state = state
             self._update(document, node, mask)
+            self.message = self.trail_editor.place() or self.message
+            self.shift_trace.update(document, node)
             self.show()
             self.raise_()
             self.update()
@@ -128,6 +142,9 @@ class Overlay(QWidget):
     def _update(self, document, node, mask):
         self.document, self.mask, self.motion = document, mask, None
         self._ghosts = None
+        self.message = ""
+        if not self._needs_mask():
+            return
         if mask is None:
             self.message = "Select a layer with a Transform Mask"
             return
@@ -143,7 +160,7 @@ class Overlay(QWidget):
                 self.motions[key] = masks.MaskMotion(mask, self.ui, start, end)
                 self.motion_changed = False
         self.motion = self.motions.get(key)
-        self.message = ""
+        self.outer = masks.outer_transform(mask)
         if self.motion is None:
             self.message = "Select the Transform Mask once to load its motion"
         elif not self.motion.supported:
@@ -196,6 +213,7 @@ class Overlay(QWidget):
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
         try:
+            self.shift_trace.paint(painter)
             if self.motion is not None:
                 self.outer = masks.outer_transform(self.mask)
                 if self.settings["ghosts"]:
@@ -204,7 +222,8 @@ class Overlay(QWidget):
                     painter.drawImage(0, 0, self._ghosts)
                 if self.settings["trail"] or self.picking:
                     self._paint_trail(painter)
-            text = self.message
+                    self.trail_editor.paint(painter)
+            text = self.message or self.shift_trace.message
             if self.picking and self.motion is not None:
                 text = "Click the point to follow"
             if text:
@@ -213,8 +232,11 @@ class Overlay(QWidget):
             painter.end()
 
     def _paint_message(self, painter, text):
+        self.paint_label(painter, text, QPoint(12, 12))
+
+    def paint_label(self, painter, text, corner):
         rect = painter.fontMetrics().boundingRect(text).adjusted(-10, -6, 10, 6)
-        rect.moveTopLeft(QPoint(12, 12))
+        rect.moveTopLeft(corner)
         painter.setPen(Qt.PenStyle.NoPen)
         painter.setBrush(QColor(0, 0, 0, 170))
         painter.drawRoundedRect(rect, 5, 5)
@@ -291,15 +313,20 @@ class Overlay(QWidget):
         return [(QColor(TRAIL_COLORS[i % len(TRAIL_COLORS)]), p)
                 for i, p in enumerate(points)]
 
-    def _paint_trail(self, painter):
+    def trail_paths(self):
+        """[(color, point, [(frame, position on the canvas widget)])]"""
         now, reach = self.document.currentTime(), self.settings["trail_range"]
         first, last = self.motion.start, self.motion.end
         if reach:
             first, last = max(first, now - reach), min(last, now + reach)
         view = self._matrix()
         frames = [(t, self._local_to_image(t) * view) for t in range(first, last + 1)]
-        for color, point in self.trail_points():
-            path = [(t, m.map(point)) for t, m in frames]
+        return [(color, point, [(t, m.map(point)) for t, m in frames])
+                for color, point in self.trail_points()]
+
+    def _paint_trail(self, painter):
+        now = self.document.currentTime()
+        for color, _, path in self.trail_paths():
             line = QPolygonF([p for _, p in path])
             painter.setBrush(Qt.BrushStyle.NoBrush)
             painter.setPen(QPen(QColor(0, 0, 0, 120), 3.5))

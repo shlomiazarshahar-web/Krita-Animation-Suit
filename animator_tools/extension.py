@@ -28,7 +28,11 @@ class AnimatorToolsExtension(Extension):
                 ("normalize", "Normalized Curves View"),
                 ("ghosts", "Transform Onion Skin"),
                 ("trail", "Motion Trail"),
-                ("trail_add", "Add Motion Trail Point")):
+                ("trail_add", "Add Motion Trail Point"),
+                ("trail_edit", "Edit Motion Trail"),
+                ("shift_trace", "Shift and Trace"),
+                ("shift_move", "Shift and Trace: Move Drawings"),
+                ("shift_reset", "Shift and Trace: Reset")):
             actions[name] = window.createAction("animator_tools_" + name, text, menu)
         for ease in EASES:
             actions["ease_" + ease] = window.createAction(

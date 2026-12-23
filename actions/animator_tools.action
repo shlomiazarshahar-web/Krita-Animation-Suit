@@ -86,6 +86,54 @@
       <isCheckable>false</isCheckable>
       <statusTip></statusTip>
     </Action>
+    <Action name="animator_tools_trail_edit">
+      <icon></icon>
+      <text>Edit Motion Trail</text>
+      <whatsThis></whatsThis>
+      <toolTip>Edit Motion Trail</toolTip>
+      <iconText></iconText>
+      <activationFlags>0</activationFlags>
+      <activationConditions>0</activationConditions>
+      <shortcut>Shift+E</shortcut>
+      <isCheckable>true</isCheckable>
+      <statusTip></statusTip>
+    </Action>
+    <Action name="animator_tools_shift_trace">
+      <icon></icon>
+      <text>Shift and Trace</text>
+      <whatsThis></whatsThis>
+      <toolTip>Shift and Trace</toolTip>
+      <iconText></iconText>
+      <activationFlags>0</activationFlags>
+      <activationConditions>0</activationConditions>
+      <shortcut>Shift+Q</shortcut>
+      <isCheckable>true</isCheckable>
+      <statusTip></statusTip>
+    </Action>
+    <Action name="animator_tools_shift_move">
+      <icon></icon>
+      <text>Shift and Trace: Move Drawings</text>
+      <whatsThis></whatsThis>
+      <toolTip>Shift and Trace: Move Drawings</toolTip>
+      <iconText></iconText>
+      <activationFlags>0</activationFlags>
+      <activationConditions>0</activationConditions>
+      <shortcut>Shift+A</shortcut>
+      <isCheckable>true</isCheckable>
+      <statusTip></statusTip>
+    </Action>
+    <Action name="animator_tools_shift_reset">
+      <icon></icon>
+      <text>Shift and Trace: Reset</text>
+      <whatsThis></whatsThis>
+      <toolTip>Shift and Trace: Reset</toolTip>
+      <iconText></iconText>
+      <activationFlags>0</activationFlags>
+      <activationConditions>0</activationConditions>
+      <shortcut></shortcut>
+      <isCheckable>false</isCheckable>
+      <statusTip></statusTip>
+    </Action>
     <Action name="animator_tools_ease_auto">
       <icon></icon>
       <text>Curve Style: Auto Smooth</text>
