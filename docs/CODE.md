@@ -22,6 +22,9 @@
 | `normalized.py` | The normalized view of the curves docker |
 | `mask.py` | Calculates a Transform Mask at any frame. No interface |
 | `overlay.py` | Drawing over the canvas: onion skin and motion trail |
+| `trail_edit.py` | Dragging the motion trail. Its first part calculates curves without Krita |
+| `shift_trace.py` | Shift and Trace |
+| `canvas_input.py` | Takes the mouse and the pen on a part of the canvas |
 | `pixels.py` | Reads layer content as `QImage` |
 | `layout.py` | Shortcuts while the keyboard is in Hebrew |
 | `update.py` | Installs new versions from GitHub |
@@ -102,6 +105,8 @@ is partial, and answers from memory are often wrong.
   scaled, its tangents must be scaled as well.
 - The position curves hold the place of the pivot, but the mask's XML holds the place of
   the center. `mask.py` converts between them.
+- `trail_edit.py` has `evaluate`, `insert_key` and `write_keys`: Krita's curve formula, a new
+  key that keeps the curve's shape, and writing only what differs. Reuse them.
 - Rotation is in degrees in the curves and in radians in the XML.
 
 - Krita's curves view clears the selection when the mouse is released on an empty spot.
@@ -144,6 +149,7 @@ is partial, and answers from memory are often wrong.
 - Krita's first redo of a key that was added with `setData` leaves the key out.
   `UndoGroups` repairs that, so wrap such edits in `with undo:` even if they are one command.
 - Undo and redo run in the background. Call `kritaui.settle` before you read the result.
+- Krita counts a change of the current frame as an undo step.
 - This relies on the list in Krita's undo history docker. Test undo **and** redo.
 
 - A key after the end of the clip makes the clip longer, with an undo command of its own
@@ -159,6 +165,12 @@ is partial, and answers from memory are often wrong.
 
 - The overlay is a transparent widget. It must let the mouse through unless the user is
   in a mode that needs it, and it must hide during playback.
+- To take the pointer, use `CanvasInput`. It takes only its region and leaves the rest to
+  Krita. An event filter on the canvas is not enough: Krita moves its own filter in front.
+- A pen event that a widget ignores goes on to the canvas, and Krita paints. Handle
+  `tabletEvent` too, not only the mouse.
+- Call `kritaui.settle` before an edit that starts on the canvas. The Transform tool may hold a
+  change that is not in the curves yet.
 - `refresh` runs every 60 ms. It has to be cheap when nothing changed.
 - Reading pixels is slow. Cache the result, and drop it when a stroke ends.
 - Only the Free mode of Transform Masks is supported.
@@ -167,6 +179,8 @@ is partial, and answers from memory are often wrong.
 
 ### Keyboard
 
+- Krita sets some default shortcuts in its C++ code only, such as `Shift+S`. Two owners of one
+  key block each other without a message. `test_canvas_tools.py` checks this in Krita.
 - With a Hebrew layout, `event.key()` is a Hebrew letter. `layout.py` sends the Latin key
   instead, so handlers should compare `event.key()` as usual and not look at `text()`.
 - To take a key from Krita, accept its `ShortcutOverride` event as well as the key press.

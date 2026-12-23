@@ -48,6 +48,9 @@ defaults (`krita/krita.action`, `krita/kritamenu.action` and the tools' own shor
 | `Shift+D` | everywhere | Clear Frames |
 | `Shift+G` | everywhere | Transform Onion Skin |
 | `Shift+T` | everywhere | Motion Trail |
+| `Shift+E` | everywhere | Edit Motion Trail |
+| `Shift+Q` | everywhere | Shift and Trace |
+| `Shift+A` | everywhere | Shift and Trace: Move Drawings |
 | `Shift+P`, `Shift+V`, `Shift+H` | everywhere | Copy, Paste and Paste Mirrored Pose |
 | `Shift+B` | everywhere | Breakdown |
 | `Alt+1`, `Alt+2`, `Alt+3`, `Alt+0` | everywhere | Mark as Key, Breakdown, Inbetween, none |

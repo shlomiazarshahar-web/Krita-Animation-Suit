@@ -39,6 +39,9 @@ Turn off **Update automatically** in the panel to stop this. **Check for Updates
 | Overlap | | Delays each layer that is selected in the Layers docker a few frames more than the one before it, for a tail, hair or cloth. Masks and drawings of a layer move together. A negative number moves the animation earlier. |
 | Transform Onion Skin | `Shift+G` | Shows ghosts of a layer that is moved by a Transform Mask. Earlier frames are red, later ones blue. |
 | Motion Trail | `Shift+T` | Shows the path of the Transform Mask's anchor point, and of any other points you add. |
+| Edit Motion Trail | `Shift+E` | Drag a point of the path on the canvas, and the position curves follow. White dots are keys. Dragging another dot adds a key. Hold `Shift` to keep to one axis. |
+| Shift and Trace | `Shift+Q` | Shows the drawings before and after the current one on top of the canvas. |
+| Move Drawings | `Shift+A` | Moves and rotates those two pictures, to line them up and draw between them. The drawings themselves do not change. |
 | Shortcuts in Hebrew layout | | Makes Krita's shortcuts work while the keyboard is set to Hebrew. |
 | Check for Updates | | Installs the newest version of the plugin. It takes effect after a restart of Krita. |
 
@@ -49,6 +52,9 @@ For the onion skin and the motion trail, select the Transform Mask itself. After
 ## Limitations
 
 - The onion skin and the motion trail support the Free mode of Transform Masks. Warp, Cage, Liquify and Mesh are not supported.
+- Editing the motion trail changes the position only. The mask needs position keys, and it has to be the selected one.
+- Shift and Trace works on paint layers in RGB, with 8 or 16 bits. The shifts are kept until the document is closed. They are not saved in the file.
+- While Move Drawings is on, the left button and the pen belong to it. The middle button still pans.
 - Curve handles can't be edited in the normalized view. Switch back to the regular view for that.
 - A mirrored pose turns around the place where the layer was drawn, not around the middle of the canvas. The drawing itself is not flipped. Mirroring supports only the Free mode.
 - To paste a pose on several masks at once, their names must be the same as when it was copied, and each name must be used once.

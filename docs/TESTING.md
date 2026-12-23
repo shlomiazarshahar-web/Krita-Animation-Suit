@@ -37,6 +37,9 @@ tests/krita/exec.sh 6 any_script.py   # runs a script in the Krita that is open
 - Known failures on 5.2.2 only: "matrix equals Krita's" and "ghost overlaps the real frame"
   (5.2 calculates masks in another way), "S sets key" (the active layer changes late), and now and then "one undo reverts style".
 
+Tools that are used on the canvas have their scripts in `tests/canvas`. `run.sh` there runs
+each script in a Krita of its own, with a real mouse, and all of them at the same time.
+
 ## Check for every feature
 
 - [ ] The result itself: read the keys, values, tangents or pixels back and compare them
