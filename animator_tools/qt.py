@@ -10,6 +10,15 @@ except ImportError:
     from PyQt6.QtWidgets import *
     QT6 = True
 
+# Only the updater needs the network, so the other tools must work without it.
+try:
+    if QT6:
+        from PyQt6.QtNetwork import QNetworkAccessManager, QNetworkReply, QNetworkRequest
+    else:
+        from PyQt5.QtNetwork import QNetworkAccessManager, QNetworkReply, QNetworkRequest
+except ImportError:
+    QNetworkAccessManager = QNetworkReply = QNetworkRequest = None
+
 
 def event_pos(event):
     """Mouse position of an event as QPointF, on both Qt versions."""

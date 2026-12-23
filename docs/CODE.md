@@ -24,6 +24,7 @@
 | `overlay.py` | Drawing over the canvas: onion skin and motion trail |
 | `pixels.py` | Reads layer content as `QImage` |
 | `layout.py` | Shortcuts while the keyboard is in Hebrew |
+| `update.py` | Installs new versions from GitHub |
 | `qt.py` | Qt imports for both Qt versions |
 
 ## Adding a tool
@@ -37,6 +38,22 @@
 5. For a key that works only in one docker, add it to `_key_command`.
 
 Keep calculations apart from Krita calls, so that they can be tested without Krita.
+
+## Updates
+
+`update.py` compares the commit in the installed `build.json` with the newest commit of the
+same branch, and replaces the plugin's folder, `.desktop` and `.action` files.
+
+- `main` and `test` update by themselves. **Whatever is pushed to them reaches the user the
+  next time Krita starts**, so push there only what loads in both Krita versions.
+- `test` holds the features that wait for the user's test, merged together. It always
+  contains `main`. When it is deleted, its users move to `main`.
+- `build.py` writes the commit and the branch into the ZIP. A ZIP of any other branch, or
+  one with uncommitted changes, never updates by itself.
+- In the source, `build.json` holds placeholders that Git fills in when GitHub makes a ZIP.
+  Don't edit it. Without a commit there are no automatic updates, so a development copy is safe.
+- The network goes through `QNetworkAccessManager`. It does not hold up Krita, and needs no
+  threads.
 
 ## Style
 

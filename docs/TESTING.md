@@ -26,6 +26,8 @@ tests/krita/exec.sh 6 any_script.py   # runs a script in the Krita that is open
 - `run.sh` makes a new document `d` with a layer `n` and a Transform Mask `m`, and loads
   `helpers.py`: `ck(name, passed)`, `key(widget, key)`, `wait(ms)`, `at` (the docker), `ui`.
 - After `setActiveNode` on 5.2.2, continue in the next script. `test_drawings_*` are an example.
+- `test_update.py` needs `python3 tests/krita/update_server.py &`. It replaces the installed
+  plugin. `start.sh 6 keep` then starts Krita with the version that the update installed.
 - `test_overlay.py` needs `test_curves.py` before it, in the same `run.sh`.
 - `tests/isolated` starts a fresh Krita for each script, several at once, and closes it:
   `python3 tests/isolated/run.py [--root /opt/ten] tests/isolated/test_*.py`. Without `--root`

@@ -12,6 +12,7 @@ from .layout import HebrewShortcuts
 from .normalized import NormalizedView
 from .overlay import Overlay
 from .qt import *
+from .update import describe, updater
 
 EASE_LABELS = {
     "auto": ("Auto", "Smooth curve through all keys, flat at peaks"),
@@ -32,6 +33,7 @@ DEFAULTS = {
     "breakdown": 50,
     "loop_count": 3, "loop_offset": False, "retime_percent": 200,
     "retime_ripple": False, "overlap_step": 2, "overlap_from_bottom": False,
+    "auto_update": True,
 }
 
 
@@ -216,6 +218,22 @@ class AnimatorToolsDocker(DockWidget):
         self.last_key.setToolTip("The last key pressed in a Hebrew layout, as Krita got it")
         layout.addWidget(self.last_key)
 
+        box, inside = self._group("Updates")
+        inside.addWidget(self._check(
+            "Update automatically", "auto_update",
+            "Look for a new version when Krita starts, and install it"))
+        button = self._button("Check for Updates", "update",
+                              "Look for a new version now, and install it")
+        inside.addWidget(button)
+        inside.addWidget(QLabel(describe(updater.running)))
+        news = QLabel(updater.last_message)
+        news.setWordWrap(True)
+        inside.addWidget(news)
+        button.setEnabled(not updater.busy)
+        updater.message.connect(news.setText)
+        updater.busy_changed.connect(button.setDisabled)
+        layout.addWidget(box)
+
         self.status = QLabel("")
         self.status.setWordWrap(True)
         layout.addWidget(self.status)
@@ -234,6 +252,7 @@ class AnimatorToolsDocker(DockWidget):
             "mirror_pose": lambda: self.paste_pose(mirror=True),
             "breakdown": self.breakdown,
             "loop": self.loop, "retime": self.retime, "overlap": self.overlap}
+        self.commands["update"] = self.update_plugin
         for ease in EASES:
             self.commands["ease_" + ease] = lambda e=ease: self.apply_ease(e)
         for name in marks.MARKS:
@@ -350,6 +369,8 @@ class AnimatorToolsDocker(DockWidget):
                 self.checks[name].toggled.connect(action.setChecked)
             elif name in self.commands:
                 action.triggered.connect(lambda *_, c=name: self.run(c))
+        if self.settings["auto_update"]:
+            updater.start_automatic()
         return True
 
     def canvasChanged(self, canvas):
@@ -444,6 +465,10 @@ class AnimatorToolsDocker(DockWidget):
         self.last_key.setText("Hebrew key read as %s: %s" % (key, result))
 
     def run(self, name):
+        if name == "update":
+            # The only command that needs no document.
+            self.commands[name]()
+            return
         self._guard(self.commands[name])
 
     def toggle(self, name, on):
@@ -560,3 +585,15 @@ class AnimatorToolsDocker(DockWidget):
         self.checks["trail"].setChecked(True)
         self.overlay.start_picking()
         return None
+
+    def update_plugin(self):
+        if updater.needs_confirmation():
+            yes = QMessageBox.StandardButton.Yes
+            answer = QMessageBox.question(
+                self, "Animator Tools",
+                "This copy is not a regular version. Replace it with the latest approved "
+                "version? Tools that are not in that version yet will be gone.",
+                yes | QMessageBox.StandardButton.No)
+            if answer != yes:
+                return
+        updater.check()
