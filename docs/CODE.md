@@ -16,6 +16,9 @@
 | `curves.py` | Curve styles and framing |
 | `poses.py` | Pose copy, paste and mirror, breakdown. `write_key` adds a key that fits the curve |
 | `blocking.py` | The switch between Blocking and Spline |
+| `loop.py` | Loop. `looped` calculates the keys, without Krita |
+| `retime.py` | Retime. `retimed` calculates the keys, without Krita |
+| `overlap.py` | Overlap: moves the frames of several layers through the timeline |
 | `normalized.py` | The normalized view of the curves docker |
 | `mask.py` | Calculates a Transform Mask at any frame. No interface |
 | `overlay.py` | Drawing over the canvas: onion skin and motion trail |
@@ -67,6 +70,12 @@ is partial, and answers from memory are often wrong.
   key is Bezier again.
 - `kritaui.settle` handles events, so a timer or a slider can call your code again while it
   waits. See `BreakdownDrag`.
+- `curves.read_keys` and `curves.replace_keys` read and write a whole curve, with styles and
+  handles. A change that adds, moves and removes keys is easiest that way.
+- Krita crashes when `INTERPOLATION` or a tangent is set on a frame without a key. Always set
+  `SCALAR_VALUE` first, also when the curve already has that value there.
+- The curves and timeline models ignore frames that they have no column for. Wrap edits after
+  the last key in `with ui.frames_up_to(last):`.
 - After `setActiveNode`, Krita 5.2 updates only when the script returns to the event loop.
 - `setData` with `SCALAR_VALUE` changes a key, or adds one if that frame has none. It
   works only on a channel that already exists. `add_scalar_keyframes` creates channels.
@@ -97,6 +106,10 @@ is partial, and answers from memory are often wrong.
 - A selection of several frames stays when the user goes on to another frame or layer. Use
   `drawings.selected_drawings`, which then takes the current frame of the current layer.
 - The timeline can have fewer columns than there are frames. See `drawings.add_columns`.
+- The timeline lists the active layer and the pinned ones. `overlap.py` pins layers to reach
+  them. Krita updates the timeline only when the script returns to the event loop, and it puts
+  rows in the wrong place if two layers are pinned before that. Pin one at a time.
+- The row headers cut names to 13 characters. The tool tip has the whole name.
 
 ### Actions
 
@@ -119,6 +132,10 @@ is partial, and answers from memory are often wrong.
 - A key after the end of the clip makes the clip longer, with an undo command of its own
   that breaks undo and redo. `UndoGroups` prevents that inside `with undo:`, if the first
   and the last step of the group don't put a key there. `DrawnLayer.touch` is such a step.
+  For a layer that may have no drawings, use `layer.move([0], 0)`; for curves,
+  `ui.edit_curves(lambda: None)`.
+- When Krita's list of undo steps is full, a new step does not change the position in it.
+  `UndoGroups` counts the steps that were dropped. Test a new kind of edit with a full list too.
 - `setCurrentTime` is recorded for undo too, so keep it inside the group.
 
 ### Drawing over the canvas

@@ -28,6 +28,9 @@
 | Copy Pose, Paste Pose | `Shift+P`, `Shift+V` | Copies the values of all curves of the selected Transform Masks at the current frame, and keys them at another frame or on another mask. Curves that are hidden in the curves docker do not change. |
 | Paste Pose Mirrored | `Shift+H` | Pastes the pose mirrored from left to right: opposite rotation and shear, and a move to the other side. |
 | Breakdown | `Shift+B`, or drag the slider | Keys the current frame between the previous key (0%) and the next one (100%), on every curve of the selected masks. |
+| Loop | | Repeats the cycle between the first and the last selected curve keys as many times as you set, with real keys. The last key gets the value and the handle of the first, so the seam is smooth. With offset, each repeat goes on from where the last one ended. |
+| Retime | | Stretches or squeezes the selected curve keys, from the first one. 200% is twice as long. The handles are scaled too, so the curve keeps its shape. Move later keys also shifts the keys that come after. |
+| Overlap | | Delays each layer that is selected in the Layers docker a few frames more than the one before it, for a tail, hair or cloth. Masks and drawings of a layer move together. A negative number moves the animation earlier. |
 | Transform Onion Skin | `Shift+G` | Shows ghosts of a layer that is moved by a Transform Mask. Earlier frames are red, later ones blue. |
 | Motion Trail | `Shift+T` | Shows the path of the Transform Mask's anchor point, and of any other points you add. |
 | Shortcuts in Hebrew layout | | Makes Krita's shortcuts work while the keyboard is set to Hebrew. |
@@ -46,6 +49,10 @@ For the onion skin and the motion trail, select the Transform Mask itself. After
 - Marks and holds work on drawn frames. Krita has no colors for the keys of a Transform Mask.
 - Krita gives a new drawing the mark of the drawing before it.
 - On 1s, 2s and 3s do not run on a layer that has opacity keys between its drawings.
+- Loop replaces the keys that are already under its repeats. If you change the cycle, run Loop again.
+- Retime puts keys on whole frames, so uneven percentages round a little.
+- Overlap skips layers without animation, and does not run if one of the layers it has to move is locked or hidden.
+- Loop, Retime and Overlap make the clip longer if their keys need it, unless that is turned off in Krita's settings.
 - Ghosts and trails are only drawn over the canvas. They are never part of the image or the render.
 - The plugin was tested on Krita 6.0.5, which is built from the same source code as 5.3.5.
 

@@ -27,6 +27,9 @@ tests/krita/exec.sh 6 any_script.py   # runs a script in the Krita that is open
   `helpers.py`: `ck(name, passed)`, `key(widget, key)`, `wait(ms)`, `at` (the docker), `ui`.
 - After `setActiveNode` on 5.2.2, continue in the next script. `test_drawings_*` are an example.
 - `test_overlay.py` needs `test_curves.py` before it, in the same `run.sh`.
+- `tests/isolated` starts a fresh Krita for each script, several at once, and closes it:
+  `python3 tests/isolated/run.py [--root /opt/ten] tests/isolated/test_*.py`. Without `--root`
+  it runs on 5.2.2. Use it for tests that a full undo list or many documents would disturb.
 - Real key presses: `DISPLAY=:91 xdotool key ...` (`:90` for Qt 5), after `setxkbmap il` for a
   Hebrew layout.
 - Known failures on 5.2.2 only: "matrix equals Krita's" and "ghost overlaps the real frame"
