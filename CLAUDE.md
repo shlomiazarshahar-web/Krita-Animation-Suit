@@ -64,4 +64,6 @@ rest of Krita.
 4. Build the ZIP with `python build.py`, from a branch that contains the latest `main`.
    Name the feature when you hand it over: installing one replaces the whole plugin, so
    a ZIP from one branch does not have the unmerged features of another.
+   A ZIP built from `main` or `test` keeps itself up to date from that branch. See
+   "Updates" in docs/CODE.md before you push to either.
 5. A feature counts as working only after the user says so on their own computer.

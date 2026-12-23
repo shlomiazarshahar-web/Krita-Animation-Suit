@@ -9,6 +9,12 @@
 3. Agree to enable the plugin, then restart Krita.
 4. Open the panel in **Settings > Dockers > Animator Tools**.
 
+## Updates
+
+When Krita starts, the plugin looks for a new version in this repository and installs it. The panel then asks you to restart Krita. Your settings and shortcuts stay as they are.
+
+Turn off **Update automatically** in the panel to stop this. **Check for Updates** does the same at any time.
+
 ## Tools
 
 | Tool | Shortcut | What it does |
@@ -22,6 +28,7 @@
 | Transform Onion Skin | `Shift+G` | Shows ghosts of a layer that is moved by a Transform Mask. Earlier frames are red, later ones blue. |
 | Motion Trail | `Shift+T` | Shows the path of the Transform Mask's anchor point, and of any other points you add. |
 | Shortcuts in Hebrew layout | | Makes Krita's shortcuts work while the keyboard is set to Hebrew. |
+| Check for Updates | | Installs the newest version of the plugin. It takes effect after a restart of Krita. |
 
 You can change the shortcuts in **Settings > Configure Krita > Keyboard Shortcuts**.
 
@@ -31,6 +38,7 @@ For the onion skin and the motion trail, select the Transform Mask itself. After
 
 - The onion skin and the motion trail support the Free mode of Transform Masks. Warp, Cage, Liquify and Mesh are not supported.
 - Curve handles can't be edited in the normalized view. Switch back to the regular view for that.
+- An update always takes effect at the next start of Krita. If a new version does not work, import an older ZIP in the same way as in **Install**, and turn off **Update automatically**.
 - Ghosts and trails are only drawn over the canvas. They are never part of the image or the render.
 - The plugin was tested on Krita 6.0.5, which is built from the same source code as 5.3.5.
 
