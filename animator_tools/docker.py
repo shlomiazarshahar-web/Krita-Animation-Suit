@@ -3,9 +3,9 @@ import json
 
 from krita import DockWidget, Krita
 
-from . import curves, frames
+from . import curves, frames, holds, marks
 from . import kritaui as k
-from .extension import EASES, window_actions
+from .extension import EASES, HOLDS, window_actions
 from .layout import HebrewShortcuts
 from .normalized import NormalizedView
 from .overlay import Overlay
@@ -63,6 +63,37 @@ class AnimatorToolsDocker(DockWidget):
         row.addWidget(self._button("Clear Frames", "clear_frames",
                                    "Empty the selected frames without moving the "
                                    "rest (Shift+D, or Del in the timeline)"))
+        inside.addLayout(row)
+        layout.addWidget(box)
+
+        box, inside = self._group("Drawings")
+        row = QHBoxLayout()
+        for name, text, keys in (("key", "Key", "Alt+1"),
+                                 ("breakdown", "Breakdown", "Alt+2"),
+                                 ("inbetween", "Inbetween", "Alt+3"),
+                                 ("none", "None", "Alt+0")):
+            tip = "Remove the mark of" if name == "none" else "Mark as %s:" % text
+            button = self._button(text, "mark_" + name,
+                                  "%s the selected drawings (%s)" % (tip, keys))
+            if marks.MARKS[name][1]:
+                color = QPixmap(10, 10)
+                color.fill(QColor(marks.MARKS[name][1]))
+                button.setIcon(QIcon(color))
+            row.addWidget(button)
+        inside.addLayout(row)
+        row = QHBoxLayout()
+        row.addWidget(self._button("< Same Mark", "mark_previous",
+                                   "Go to the previous drawing with the same mark "
+                                   "(Alt+Left)"))
+        row.addWidget(self._button("Same Mark >", "mark_next",
+                                   "Go to the next drawing with the same mark (Alt+Right)"))
+        inside.addLayout(row)
+        row = QHBoxLayout()
+        for length in HOLDS:
+            row.addWidget(self._button(
+                "On %ds" % length, "hold_%d" % length,
+                "Hold each selected drawing for %d frame%s. Later drawings of the layer "
+                "move along" % (length, "" if length == 1 else "s")))
         inside.addLayout(row)
         layout.addWidget(box)
 
@@ -137,6 +168,12 @@ class AnimatorToolsDocker(DockWidget):
             "frame_curves": self.frame_curves, "trail_add": self.add_trail_point}
         for ease in EASES:
             self.commands["ease_" + ease] = lambda e=ease: self.apply_ease(e)
+        for name in marks.MARKS:
+            self.commands["mark_" + name] = lambda n=name: self.mark(n)
+        self.commands["mark_previous"] = lambda: marks.jump(self.document(), False)
+        self.commands["mark_next"] = lambda: marks.jump(self.document(), True)
+        for length in HOLDS:
+            self.commands["hold_%d" % length] = lambda n=length: self.set_hold(n)
 
     def _group(self, title):
         box = QGroupBox(title)
@@ -321,6 +358,12 @@ class AnimatorToolsDocker(DockWidget):
 
     def clear_frames(self):
         return frames.clear_frames(self.ui, self.undo, self.document())
+
+    def mark(self, name):
+        return marks.mark(self.ui, self.undo, self.document(), name)
+
+    def set_hold(self, length):
+        return holds.set_hold(self.ui, self.undo, self.document(), length)
 
     def delete_curve_keys(self):
         # Without a selection, Krita's command deletes the keys of the current frame.

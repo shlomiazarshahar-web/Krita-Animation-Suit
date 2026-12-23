@@ -12,7 +12,9 @@ USER = 256
 FRAME_EXISTS = USER + 105
 KEY_EXISTS = USER + 106
 FRAME_EDITABLE = USER + 108
+FRAME_HAS_CONTENT = USER + 110
 ACTIVE_LAYER = USER + 112
+FRAME_COLOR = USER + 116
 
 SCALAR_VALUE = USER + 213
 INTERPOLATION = USER + 214
@@ -86,6 +88,9 @@ class AnimationUi:
         for box in curves.findChildren(QSpinBox):
             if box.prefix().startswith("#"):
                 self.frame_box = box
+        # The clip's first and last frame.
+        self.clip_boxes = [box for box in timeline.findChildren(QSpinBox)
+                           if box.maximum() == 10000]
         self.history = None
         docker = main_window.findChild(QDockWidget, "History")
         if docker is not None:
@@ -97,6 +102,11 @@ class AnimationUi:
         # Krita disables the frame register of the curves docker during playback.
         return (self.frame_box is not None and self.curves_docker.isEnabled()
                 and not self.frame_box.isEnabled())
+
+    def silence_clip(self, silent):
+        """Keep Krita from adding an undo command when the clip's length changes."""
+        for box in self.clip_boxes:
+            box.blockSignals(silent)
 
     # ---- curves -------------------------------------------------------------
 
@@ -173,6 +183,10 @@ class UndoGroups:
     Python cannot open an undo macro in Krita, so each edit of a curve is an undo
     command of its own. This remembers which commands belong together and, when undo
     or redo stops inside such a group, goes on to its edge.
+
+    A key after the end of the clip makes the clip longer. Krita then adds a command of
+    its own, and undoing that one adds yet another, which erases the redo history. So the
+    boxes that add it are silent meanwhile, and the end of the clip is restored here.
     """
 
     def __init__(self, ui, document):
@@ -203,22 +217,29 @@ class UndoGroups:
 
     def __enter__(self):
         self.start = self._position()
+        self.clip_end = self.document().fullClipRangeEndTime()
+        self.ui.silence_clip(True)
         return self
 
     def __exit__(self, *_):
+        self.ui.silence_clip(False)
         end = self._position()
         if self.start >= 0:
             self.groups = [g for g in self.groups if g[1] <= self.start]
             if end > self.start + 1:
-                self.groups.append((self.start, end, self._texts(self.start, end)))
+                clip_ends = (self.clip_end, self.document().fullClipRangeEndTime())
+                self.groups.append((self.start, end, self._texts(self.start, end),
+                                    clip_ends))
         return False
 
     def _finish(self, action_name, edge):
         if self.busy:
             return
         self.busy = True
+        self.ui.silence_clip(True)
+        clip_end = self.document().fullClipRangeEndTime()
         try:
-            for start, end, texts in self.groups:
+            for start, end, texts, clip_ends in self.groups:
                 here = self._position()
                 if start < here < end and self._texts(start, end) == texts:
                     for _ in range(end - start):
@@ -227,8 +248,13 @@ class UndoGroups:
                         # Krita ignores undo while the image is still updating.
                         settle(self.document())
                         Krita.instance().action(action_name).trigger()
+                    settle(self.document())
+                    # Unless the user changed the clip since then.
+                    if clip_end == clip_ends[1 - edge]:
+                        self.document().setFullClipRangeEndTime(clip_ends[edge])
                     break
         finally:
+            self.ui.silence_clip(False)
             self.busy = False
 
     def _after_undo(self, *_):

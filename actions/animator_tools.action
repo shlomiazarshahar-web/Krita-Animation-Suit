@@ -194,5 +194,113 @@
       <isCheckable>false</isCheckable>
       <statusTip></statusTip>
     </Action>
+    <Action name="animator_tools_mark_key">
+      <icon></icon>
+      <text>Mark Drawing: Key</text>
+      <whatsThis></whatsThis>
+      <toolTip>Mark Drawing: Key</toolTip>
+      <iconText></iconText>
+      <activationFlags>0</activationFlags>
+      <activationConditions>0</activationConditions>
+      <shortcut>Alt+1</shortcut>
+      <isCheckable>false</isCheckable>
+      <statusTip></statusTip>
+    </Action>
+    <Action name="animator_tools_mark_breakdown">
+      <icon></icon>
+      <text>Mark Drawing: Breakdown</text>
+      <whatsThis></whatsThis>
+      <toolTip>Mark Drawing: Breakdown</toolTip>
+      <iconText></iconText>
+      <activationFlags>0</activationFlags>
+      <activationConditions>0</activationConditions>
+      <shortcut>Alt+2</shortcut>
+      <isCheckable>false</isCheckable>
+      <statusTip></statusTip>
+    </Action>
+    <Action name="animator_tools_mark_inbetween">
+      <icon></icon>
+      <text>Mark Drawing: Inbetween</text>
+      <whatsThis></whatsThis>
+      <toolTip>Mark Drawing: Inbetween</toolTip>
+      <iconText></iconText>
+      <activationFlags>0</activationFlags>
+      <activationConditions>0</activationConditions>
+      <shortcut>Alt+3</shortcut>
+      <isCheckable>false</isCheckable>
+      <statusTip></statusTip>
+    </Action>
+    <Action name="animator_tools_mark_none">
+      <icon></icon>
+      <text>Mark Drawing: None</text>
+      <whatsThis></whatsThis>
+      <toolTip>Mark Drawing: None</toolTip>
+      <iconText></iconText>
+      <activationFlags>0</activationFlags>
+      <activationConditions>0</activationConditions>
+      <shortcut>Alt+0</shortcut>
+      <isCheckable>false</isCheckable>
+      <statusTip></statusTip>
+    </Action>
+    <Action name="animator_tools_mark_previous">
+      <icon></icon>
+      <text>Previous Drawing with the Same Mark</text>
+      <whatsThis></whatsThis>
+      <toolTip>Previous Drawing with the Same Mark</toolTip>
+      <iconText></iconText>
+      <activationFlags>0</activationFlags>
+      <activationConditions>0</activationConditions>
+      <shortcut>Alt+Left</shortcut>
+      <isCheckable>false</isCheckable>
+      <statusTip></statusTip>
+    </Action>
+    <Action name="animator_tools_mark_next">
+      <icon></icon>
+      <text>Next Drawing with the Same Mark</text>
+      <whatsThis></whatsThis>
+      <toolTip>Next Drawing with the Same Mark</toolTip>
+      <iconText></iconText>
+      <activationFlags>0</activationFlags>
+      <activationConditions>0</activationConditions>
+      <shortcut>Alt+Right</shortcut>
+      <isCheckable>false</isCheckable>
+      <statusTip></statusTip>
+    </Action>
+    <Action name="animator_tools_hold_1">
+      <icon></icon>
+      <text>Hold Drawings: On 1s</text>
+      <whatsThis></whatsThis>
+      <toolTip>Hold Drawings: On 1s</toolTip>
+      <iconText></iconText>
+      <activationFlags>0</activationFlags>
+      <activationConditions>0</activationConditions>
+      <shortcut></shortcut>
+      <isCheckable>false</isCheckable>
+      <statusTip></statusTip>
+    </Action>
+    <Action name="animator_tools_hold_2">
+      <icon></icon>
+      <text>Hold Drawings: On 2s</text>
+      <whatsThis></whatsThis>
+      <toolTip>Hold Drawings: On 2s</toolTip>
+      <iconText></iconText>
+      <activationFlags>0</activationFlags>
+      <activationConditions>0</activationConditions>
+      <shortcut></shortcut>
+      <isCheckable>false</isCheckable>
+      <statusTip></statusTip>
+    </Action>
+    <Action name="animator_tools_hold_3">
+      <icon></icon>
+      <text>Hold Drawings: On 3s</text>
+      <whatsThis></whatsThis>
+      <toolTip>Hold Drawings: On 3s</toolTip>
+      <iconText></iconText>
+      <activationFlags>0</activationFlags>
+      <activationConditions>0</activationConditions>
+      <shortcut></shortcut>
+      <isCheckable>false</isCheckable>
+      <statusTip></statusTip>
+    </Action>
   </Actions>
 </ActionCollection>

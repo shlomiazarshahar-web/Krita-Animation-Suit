@@ -8,6 +8,9 @@
 | `docker.py` | The panel, the settings, the keys of the dockers, and the link to each command |
 | `kritaui.py` | The only file that knows Krita's inner widgets, roles and enums. Also `UndoGroups` |
 | `frames.py` | Keyframes in the timeline |
+| `drawings.py` | Which drawings are selected, and moving, copying or cloning them by any offset |
+| `marks.py` | Key / Breakdown / Inbetween colors, and the jump between them |
+| `holds.py` | On 1s, 2s, 3s |
 | `curves.py` | Curve styles and framing |
 | `normalized.py` | The normalized view of the curves docker |
 | `mask.py` | Calculates a Transform Mask at any frame. No interface |
@@ -72,6 +75,14 @@ is partial, and answers from memory are often wrong.
 - `add_blank_frame` on an existing key erases its drawing.
 - Frame 0 of a drawn layer always keeps a key.
 
+- The color of a frame can be set with `FRAME_COLOR`, but Krita does not record that for
+  undo. `marks.py` replaces the key with a copy in the new color.
+- Dropping `application/x-krita-frame` data on the timeline's model moves, copies or clones
+  any set of keys in one undo step. `drawings.py` does this.
+- A selection of several frames stays when the user goes on to another frame or layer. Use
+  `drawings.selected_drawings`, which then takes the current frame of the current layer.
+- The timeline can have fewer columns than there are frames. See `drawings.add_columns`.
+
 ### Actions
 
 - Krita refreshes the enabled state of its actions late. Use `kritaui.trigger`.
@@ -83,6 +94,11 @@ is partial, and answers from memory are often wrong.
 - Python cannot open an undo macro in Krita, so each change is a command of its own. Wrap
   every edit of more than one command in `with undo:`.
 - This relies on the list in Krita's undo history docker. Test undo **and** redo.
+
+- A key after the end of the clip makes the clip longer, with an undo command of its own
+  that breaks undo and redo. `UndoGroups` prevents that inside `with undo:`, if the first
+  and the last step of the group don't put a key there. `DrawnLayer.touch` is such a step.
+- `setCurrentTime` is recorded for undo too, so keep it inside the group.
 
 ### Drawing over the canvas
 

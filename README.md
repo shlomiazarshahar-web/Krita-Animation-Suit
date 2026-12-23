@@ -15,6 +15,9 @@
 | --- | --- | --- |
 | Set Key | `S` | Adds a keyframe to the current layer. It never erases an existing drawing. |
 | Clear Frames | `Shift+D`, or `Del` in the timeline | Empties the selected frames. All other frames stay in place. |
+| Mark drawings | `Alt+1` Key, `Alt+2` Breakdown, `Alt+3` Inbetween, `Alt+0` none | Colors the selected drawings in the timeline: red, blue or green. |
+| Same Mark | `Alt+Left`, `Alt+Right` | Goes to the previous or next drawing with the same mark, for example from Key to Key. |
+| On 1s, 2s, 3s | | Makes each selected drawing hold 1, 2 or 3 frames. Later drawings of the layer move along, and blank frames keep their length. |
 | Delete curve keys | `Del` in the curves docker | Deletes the selected keys. |
 | Frame | `F` in the curves docker | Zooms to the selected curves. |
 | Normalized | `N` in the curves docker | Draws every curve on its own 0 to 1 range, so all of them fit in one view. |
@@ -31,6 +34,9 @@ For the onion skin and the motion trail, select the Transform Mask itself. After
 
 - The onion skin and the motion trail support the Free mode of Transform Masks. Warp, Cage, Liquify and Mesh are not supported.
 - Curve handles can't be edited in the normalized view. Switch back to the regular view for that.
+- Marks and holds work on drawn frames. Krita has no colors for the keys of a Transform Mask.
+- Krita gives a new drawing the mark of the drawing before it.
+- On 1s, 2s and 3s do not run on a layer that has opacity keys between its drawings.
 - Ghosts and trails are only drawn over the canvas. They are never part of the image or the render.
 - The plugin was tested on Krita 6.0.5, which is built from the same source code as 5.3.5.
 
