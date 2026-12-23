@@ -311,9 +311,8 @@ class AnimatorToolsDocker(DockWidget):
         if view is not None:
             view.showFloatingMessage(text, QIcon(), 1500, 1)
 
-    def _show_key(self, key, ran):
-        self.last_key.setText("Hebrew key read as %s%s" % (key, "" if ran else
-                                                           " (no shortcut)"))
+    def _show_key(self, key, result):
+        self.last_key.setText("Hebrew key read as %s: %s" % (key, result))
 
     def run(self, name):
         self._guard(self.commands[name])

@@ -110,3 +110,5 @@ is partial, and answers from memory are often wrong.
   alone misses them, so `layout.py` follows both.
 - On Windows, some Hebrew keys type punctuation, such as `/` on Q. The key code alone does
   not tell the layout, so `layout.py` asks Windows for it.
+- On Windows, Qt 5 never finds a shortcut with Ctrl or Alt in a Hebrew layout, though it
+  reports the key as Latin. So `layout.py` looks up the action and runs it itself.

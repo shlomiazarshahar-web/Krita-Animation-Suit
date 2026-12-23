@@ -38,7 +38,7 @@ def _windows_layout_is_hebrew():
 class HebrewShortcuts(QObject):
     """Watches the keys of the widget that has the focus, and of no other."""
 
-    translated = pyqtSignal(str, bool)  # The English key, and whether a shortcut ran.
+    translated = pyqtSignal(str, str)  # The English key, and what it ran.
 
     def __init__(self, main_window, parent=None):
         super().__init__(parent)
@@ -46,8 +46,6 @@ class HebrewShortcuts(QObject):
         self.enabled = True
         self.hebrew = False
         self.busy = False
-        self.reached = False
-        self.sequence = None
         self.held = {}
         self.widget = None
         QApplication.instance().focusChanged.connect(self.attach)
@@ -110,24 +108,21 @@ class HebrewShortcuts(QObject):
         # Some keys type punctuation in Hebrew, such as / on the Q key.
         hebrew = _windows_layout_is_hebrew()
         if hebrew is None:
-            hebrew = self.hebrew
-            locale = QGuiApplication.inputMethod().locale().language()
-            if locale == QLocale.Language.Hebrew:
-                hebrew = True
-            elif locale != QLocale.Language.C:
-                hebrew = _is_hebrew(key)
-        return latin if (hebrew or _is_hebrew(key)) and latin != key else None
+            hebrew = self.hebrew or (QGuiApplication.inputMethod().locale().language()
+                                     == QLocale.Language.Hebrew)
+        if not hebrew and not _is_hebrew(key):
+            return None
+        # Windows reports Ctrl+Z as Z also in Hebrew, but Qt then looks for a shortcut
+        # of the Hebrew letter and finds none. So keys with a modifier are handled too.
+        held = event.modifiers() & (Qt.KeyboardModifier.ControlModifier
+                                    | Qt.KeyboardModifier.AltModifier
+                                    | Qt.KeyboardModifier.ShiftModifier)
+        return latin if latin != key or held else None
 
     def eventFilter(self, widget, event):
         kind = event.type()
         if kind not in (QEvent.Type.ShortcutOverride, QEvent.Type.KeyPress,
-                        QEvent.Type.KeyRelease) or not self.enabled:
-            return False
-        if self.busy:
-            # Our own key press gets here only if Qt found no shortcut for it.
-            if kind == QEvent.Type.KeyPress and not self.reached:
-                self.reached = True
-                return self._run_action()
+                        QEvent.Type.KeyRelease) or self.busy or not self.enabled:
             return False
         if kind == QEvent.Type.KeyRelease:
             latin = self.held.get(event.nativeVirtualKey())
@@ -144,38 +139,63 @@ class HebrewShortcuts(QObject):
             # Stops a shortcut of the Hebrew character. The key press follows.
             event.accept()
             return True
-        # Qt looks for a shortcut of the new key before it delivers the key press.
         self.held[event.nativeVirtualKey()] = latin
-        ran = self._send(widget, kind, latin, event)
-        self.translated.emit(self.sequence.toString(), ran)
+        name = self._sequence(latin, event.modifiers())
+        self.translated.emit(name, self._press(widget, latin, event, name))
         event.accept()
         return True
 
-    def _run_action(self):
-        """Run the window's action for the key, where Qt did not. False if there is none."""
+    def _press(self, widget, latin, event, name):
+        """What Qt does for a key press: the widget may claim it, then shortcuts run.
+
+        Not left to Qt, which looks shortcuts up by the keyboard layout on Windows.
+        """
+        if self._send(widget, QEvent.Type.ShortcutOverride, latin, event):
+            self._send(widget, QEvent.Type.KeyPress, latin, event)
+            return "used by the panel in focus"
+        action = self._action(QKeySequence(name), widget)
+        if action is None:
+            self._send(widget, QEvent.Type.KeyPress, latin, event)
+            return "no shortcut"
+        if not event.isAutoRepeat() or action.autoRepeat():
+            # Run it after this event, because it may open a dialog.
+            QTimer.singleShot(0, action.trigger)
+        return action.text().replace("&", "") or action.objectName()
+
+    def _action(self, sequence, widget):
+        """The enabled action that has this shortcut where the focus is."""
+        local = (Qt.ShortcutContext.WidgetShortcut,
+                 Qt.ShortcutContext.WidgetWithChildrenShortcut)
+        while widget is not None:
+            for action in widget.actions():
+                if (action.isEnabled() and action.shortcutContext() in local
+                        and sequence in action.shortcuts()):
+                    return action
+            widget = widget.parentWidget()
         for action in self.main_window.actions():
-            if action.isEnabled() and self.sequence in action.shortcuts() and (
-                    action.shortcutContext() != Qt.ShortcutContext.WidgetShortcut):
-                action.trigger()
-                self.reached = False
-                return True
-        return False
+            if (action.isEnabled() and action.shortcutContext() not in local
+                    and sequence in action.shortcuts()):
+                return action
+        return None
+
+    def _sequence(self, latin, modifiers):
+        return "".join(part for flag, part in (
+            (Qt.KeyboardModifier.ControlModifier, "Ctrl+"),
+            (Qt.KeyboardModifier.AltModifier, "Alt+"),
+            (Qt.KeyboardModifier.ShiftModifier, "Shift+")) if modifiers & flag) + chr(latin)
 
     def _send(self, widget, kind, latin, event):
-        """Deliver the event with the English key. True if a shortcut took it."""
+        """Deliver the event with the English key. True if the widget took it."""
         modifiers = event.modifiers()
         text = chr(latin)
         if not modifiers & Qt.KeyboardModifier.ShiftModifier:
             text = text.lower()
-        name = "".join(part for flag, part in (
-            (Qt.KeyboardModifier.ControlModifier, "Ctrl+"),
-            (Qt.KeyboardModifier.AltModifier, "Alt+"),
-            (Qt.KeyboardModifier.ShiftModifier, "Shift+")) if modifiers & flag)
-        self.sequence = QKeySequence(name + chr(latin))
         copy = QKeyEvent(kind, latin, modifiers, text, event.isAutoRepeat())
-        self.busy, self.reached = True, False
+        if kind == QEvent.Type.ShortcutOverride:
+            copy.ignore()
+        self.busy = True
         try:
             QApplication.sendEvent(widget, copy)
         finally:
             self.busy = False
-        return not self.reached
+        return copy.isAccepted()
