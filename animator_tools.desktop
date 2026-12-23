@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Service
+ServiceTypes=Krita/PythonPlugin
+X-KDE-Library=animator_tools
+X-Krita-Manual=Manual.html
+X-Python-2-Compatible=false
+Name=Animator Tools
+Comment=Maya-style helpers for animating in Krita: keys, curves, transform onion skins and motion trails.

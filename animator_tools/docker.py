@@ -1,0 +1,351 @@
+"""The Animator Tools docker: buttons, options and keyboard handling."""
+import json
+
+from krita import DockWidget, Krita
+
+from . import curves, frames
+from . import kritaui as k
+from .extension import EASES, window_actions
+from .layout import HebrewShortcuts
+from .normalized import NormalizedView
+from .overlay import Overlay
+from .qt import *
+
+EASE_LABELS = {
+    "auto": ("Auto", "Smooth curve through all keys, flat at peaks"),
+    "in_out": ("Ease In-Out", "Slow start and slow end"),
+    "in": ("Ease In", "Slow start"),
+    "out": ("Ease Out", "Slow end"),
+    "strong": ("Strong", "Very slow start and end, fast middle"),
+    "overshoot": ("Overshoot", "Passes the target, then settles back"),
+    "anticipate": ("Anticipate", "Moves back a little first"),
+    "linear": ("Linear", "Constant speed"),
+    "hold": ("Hold", "Stays until the next key"),
+}
+DEFAULTS = {
+    "normalize": False, "ghosts": False, "trail": False,
+    "ghost_before": 3, "ghost_after": 3, "ghost_step": 2, "ghost_keys": False,
+    "ghost_opacity": 45, "trail_range": 0,
+    "hebrew_shortcuts": True,
+}
+
+
+class AnimatorToolsDocker(DockWidget):
+
+    def __init__(self):
+        super().__init__()
+        self.setWindowTitle("Animator Tools")
+        self.settings = dict(DEFAULTS)
+        try:
+            saved = json.loads(Krita.instance().readSetting("animator_tools", "options", "{}"))
+            self.settings.update({key: type(DEFAULTS[key])(value)
+                                  for key, value in saved.items() if key in DEFAULTS})
+        except (ValueError, TypeError, AttributeError):
+            pass
+        self.ui = self.undo = self.normalized = self.overlay = None
+        self.hebrew = None
+        self.checks = {}
+        self._build()
+        self.timer = QTimer(self, interval=60)
+        self.timer.timeout.connect(self._tick)
+        self.timer.start()
+
+    # ---- interface ----------------------------------------------------------
+
+    def _build(self):
+        body = QWidget()
+        layout = QVBoxLayout(body)
+        layout.setContentsMargins(6, 6, 6, 6)
+
+        box, inside = self._group("Frames")
+        row = QHBoxLayout()
+        row.addWidget(self._button("Set Key", "key", "Key the current layer (S)"))
+        row.addWidget(self._button("Clear Frames", "clear_frames",
+                                   "Empty the selected frames without moving the "
+                                   "rest (Shift+D, or Del in the timeline)"))
+        inside.addLayout(row)
+        layout.addWidget(box)
+
+        box, inside = self._group("Curves")
+        row = QHBoxLayout()
+        row.addWidget(self._check("Normalized", "normalize",
+                                  "Show every curve on its own 0 to 1 range "
+                                  "(N in the curves docker)"))
+        row.addWidget(self._button("Frame", "frame_curves",
+                                   "Zoom to the selected curves (F in the curves docker)"))
+        inside.addLayout(row)
+        grid = QGridLayout()
+        grid.setSpacing(3)
+        for i, ease in enumerate(EASES):
+            label, tip = EASE_LABELS[ease]
+            grid.addWidget(self._button(label, "ease_" + ease, tip), i // 3, i % 3)
+        inside.addLayout(grid)
+        layout.addWidget(box)
+
+        box, inside = self._group("Transform Onion Skin")
+        inside.addWidget(self._check("Show", "ghosts",
+                                     "Ghosts of a layer moved by a Transform Mask (Shift+G)"))
+        form = QFormLayout()
+        row = QHBoxLayout()
+        row.addWidget(self._spin("ghost_before", 0, 20))
+        row.addWidget(self._spin("ghost_after", 0, 20))
+        form.addRow("Before / after", row)
+        row = QHBoxLayout()
+        row.addWidget(self._spin("ghost_step", 1, 50))
+        keys = QCheckBox("Keys only")
+        keys.setChecked(self.settings["ghost_keys"])
+        keys.toggled.connect(lambda on: self._set("ghost_keys", on))
+        row.addWidget(keys)
+        form.addRow("Every n frames", row)
+        form.addRow("Opacity", self._spin("ghost_opacity", 5, 100, " %"))
+        inside.addLayout(form)
+        layout.addWidget(box)
+
+        box, inside = self._group("Motion Trail")
+        inside.addWidget(self._check("Show", "trail",
+                                     "Path of the Transform Mask's anchor point (Shift+T)"))
+        row = QHBoxLayout()
+        row.addWidget(self._button("Add Point", "trail_add",
+                                   "Then click a point on the canvas to follow it too"))
+        clear = QPushButton("Clear Points")
+        clear.clicked.connect(lambda: self.overlay and self.overlay.clear_points())
+        row.addWidget(clear)
+        inside.addLayout(row)
+        form = QFormLayout()
+        reach = self._spin("trail_range", 0, 1000)
+        reach.setSpecialValueText("All frames")
+        reach.setToolTip("Frames to show on each side of the current one")
+        form.addRow("Range", reach)
+        inside.addLayout(form)
+        layout.addWidget(box)
+
+        layout.addWidget(self._check(
+            "Shortcuts in Hebrew layout", "hebrew_shortcuts",
+            "Krita's shortcuts work also when the keyboard is set to Hebrew"))
+
+        self.status = QLabel("")
+        self.status.setWordWrap(True)
+        layout.addWidget(self.status)
+        layout.addStretch()
+        scroll = QScrollArea()
+        scroll.setWidgetResizable(True)
+        scroll.setFrameShape(QFrame.Shape.NoFrame)
+        scroll.setWidget(body)
+        self.setWidget(scroll)
+        self.commands = {
+            "key": self.set_key, "clear_frames": self.clear_frames,
+            "frame_curves": self.frame_curves, "trail_add": self.add_trail_point}
+        for ease in EASES:
+            self.commands["ease_" + ease] = lambda e=ease: self.apply_ease(e)
+
+    def _group(self, title):
+        box = QGroupBox(title)
+        inside = QVBoxLayout(box)
+        inside.setContentsMargins(6, 6, 6, 6)
+        return box, inside
+
+    def _button(self, text, command, tip):
+        button = QPushButton(text)
+        button.setToolTip(tip)
+        button.setMinimumWidth(10)
+        button.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        button.clicked.connect(lambda: self.run(command))
+        return button
+
+    def _check(self, text, name, tip):
+        check = QCheckBox(text)
+        check.setToolTip(tip)
+        check.setChecked(self.settings[name])
+        check.toggled.connect(lambda on: self.toggle(name, on))
+        self.checks[name] = check
+        return check
+
+    def _spin(self, name, low, high, suffix=""):
+        spin = QSpinBox()
+        spin.setRange(low, high)
+        spin.setSuffix(suffix)
+        spin.setValue(self.settings[name])
+        spin.valueChanged.connect(lambda value: self._set(name, value))
+        return spin
+
+    def _set(self, name, value):
+        self.settings[name] = value
+        Krita.instance().writeSetting("animator_tools", "options",
+                                      json.dumps(self.settings))
+        if self.overlay is not None:
+            self.overlay.settings_changed()
+
+    # ---- connection to Krita ------------------------------------------------
+
+    def _connect_ui(self):
+        """Find Krita's dockers. They exist only after the window is complete."""
+        window = self.parent()
+        while window is not None and not isinstance(window, QMainWindow):
+            window = window.parent()
+        if window is None:
+            return False
+        try:
+            self.ui = k.AnimationUi(window)
+        except RuntimeError as error:
+            self.status.setText(str(error))
+            self.timer.stop()
+            return False
+        self.window_ref = window
+        self.undo = k.UndoGroups(self.ui, self.document)
+        self.normalized = NormalizedView(self.ui, self.undo, self.document, self)
+        self.normalized.set_enabled(self.settings["normalize"])
+        for widget in (self.ui.curves, self.ui.tree, self.ui.timeline):
+            widget.installEventFilter(self)
+        self.hebrew = HebrewShortcuts(window, self)
+        self.hebrew.enabled = self.settings["hebrew_shortcuts"]
+        actions = {}
+        for owner, found in window_actions:
+            if owner == window:
+                actions = found
+        for name, action in actions.items():
+            if name in self.checks:
+                action.setCheckable(True)
+                action.setChecked(self.settings[name])
+                action.toggled.connect(self.checks[name].setChecked)
+                self.checks[name].toggled.connect(action.setChecked)
+            elif name in self.commands:
+                action.triggered.connect(lambda *_, c=name: self.run(c))
+        return True
+
+    def canvasChanged(self, canvas):
+        if self.overlay is not None:
+            self.overlay.close_overlay()
+            self.overlay = None
+
+    def _view(self):
+        for window in Krita.instance().windows():
+            if window.qwindow() == self.window_ref:
+                return window.activeView()
+        return None
+
+    def document(self):
+        view = self._view()
+        return view.document() if view is not None else None
+
+    def _canvas_widget(self):
+        area = self.window_ref.findChild(QMdiArea)
+        sub = area.activeSubWindow() if area is not None else None
+        if sub is None:
+            return None
+        for scroll in sub.findChildren(QAbstractScrollArea):
+            if scroll.metaObject().className() == "KisCanvasController":
+                for child in scroll.viewport().children():
+                    if isinstance(child, QWidget) and "Canvas" in child.metaObject().className():
+                        return child
+        return None
+
+    def _tick(self):
+        if self.ui is None and not self._connect_ui():
+            return
+        wanted = self.settings["ghosts"] or self.settings["trail"]
+        if self.overlay is None and wanted:
+            self._make_overlay()
+        if self.overlay is not None:
+            self.overlay.refresh()
+
+    def _make_overlay(self):
+        view, widget = self._view(), self._canvas_widget()
+        if view is None or view.document() is None or widget is None:
+            return
+        self.overlay = Overlay(widget, view, self.ui, self.settings)
+
+    # ---- keyboard -----------------------------------------------------------
+
+    def _key_command(self, widget, event):
+        """The command for a key pressed in one of the animation dockers."""
+        if event.modifiers() & ~Qt.KeyboardModifier.KeypadModifier:
+            return None
+        key = event.key()
+        if widget == self.ui.timeline:
+            return {Qt.Key.Key_Delete: self.clear_frames}.get(key)
+        commands = {Qt.Key.Key_S: self.key_curves, Qt.Key.Key_F: self.frame_curves,
+                    Qt.Key.Key_N: self.checks["normalize"].toggle}
+        if widget == self.ui.curves:
+            commands[Qt.Key.Key_Delete] = self.delete_curve_keys
+            commands[Qt.Key.Key_Backspace] = self.delete_curve_keys
+        return commands.get(key)
+
+    def eventFilter(self, widget, event):
+        kind = event.type()
+        if kind in (QEvent.Type.ShortcutOverride, QEvent.Type.KeyPress):
+            command = self._key_command(widget, event)
+            if command is not None:
+                # Accepting the override keeps Krita's global shortcut from running.
+                event.accept()
+                if kind == QEvent.Type.KeyPress:
+                    self._guard(command)
+                return True
+        return False
+
+    # ---- commands -----------------------------------------------------------
+
+    def _guard(self, command):
+        if self.ui is None or self.document() is None:
+            self._say("Open a document first")
+            return
+        self.status.setText("")
+        message = command()
+        if message:
+            self._say(message)
+
+    def _say(self, text):
+        self.status.setText(text)
+        view = self._view() if self.ui is not None else None
+        if view is not None:
+            view.showFloatingMessage(text, QIcon(), 1500, 1)
+
+    def run(self, name):
+        self._guard(self.commands[name])
+
+    def toggle(self, name, on):
+        self._set(name, on)
+        if name == "normalize" and self.normalized is not None:
+            self.normalized.set_enabled(on)
+        elif name == "hebrew_shortcuts" and self.hebrew is not None:
+            self.hebrew.enabled = on
+
+    def set_key(self):
+        document = self.document()
+        node = document.activeNode()
+        if node is None:
+            return "Select a layer first"
+        return frames.set_key(self.ui, document, node, document.currentTime())
+
+    def key_curves(self):
+        k.trigger("add_scalar_keyframes")
+
+    def clear_frames(self):
+        return frames.clear_frames(self.ui, self.undo, self.document())
+
+    def delete_curve_keys(self):
+        # Without a selection, Krita's command deletes the keys of the current frame.
+        if not self.ui.selected_keys():
+            return "Select keys in the curves docker first"
+        k.trigger("remove_scalar_keyframe")
+        return None
+
+    def frame_curves(self):
+        if not curves.frame_curves(self.ui):
+            return "There are no visible curves to frame"
+        return None
+
+    def apply_ease(self, style):
+        count = curves.apply_style(self.ui, self.undo, style,
+                                   self.document().currentTime())
+        if not count:
+            return "Select two or more keys in the curves docker first"
+        return None
+
+    def add_trail_point(self):
+        if self.overlay is None:
+            self._make_overlay()
+        if self.overlay is None:
+            return "Open a document first"
+        self.checks["trail"].setChecked(True)
+        self.overlay.start_picking()
+        return None

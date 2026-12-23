@@ -1,0 +1,198 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ActionCollection version="2" name="Scripts">
+  <Actions category="Scripts">
+    <text>Animator Tools</text>
+    <Action name="animator_tools_key">
+      <icon></icon>
+      <text>Set Key (current layer)</text>
+      <whatsThis></whatsThis>
+      <toolTip>Set Key (current layer)</toolTip>
+      <iconText></iconText>
+      <activationFlags>0</activationFlags>
+      <activationConditions>0</activationConditions>
+      <shortcut>S</shortcut>
+      <isCheckable>false</isCheckable>
+      <statusTip></statusTip>
+    </Action>
+    <Action name="animator_tools_clear_frames">
+      <icon></icon>
+      <text>Clear Frames (leave blank)</text>
+      <whatsThis></whatsThis>
+      <toolTip>Clear Frames (leave blank)</toolTip>
+      <iconText></iconText>
+      <activationFlags>0</activationFlags>
+      <activationConditions>0</activationConditions>
+      <shortcut>Shift+D</shortcut>
+      <isCheckable>false</isCheckable>
+      <statusTip></statusTip>
+    </Action>
+    <Action name="animator_tools_frame_curves">
+      <icon></icon>
+      <text>Frame Selected Curves</text>
+      <whatsThis></whatsThis>
+      <toolTip>Frame Selected Curves</toolTip>
+      <iconText></iconText>
+      <activationFlags>0</activationFlags>
+      <activationConditions>0</activationConditions>
+      <shortcut></shortcut>
+      <isCheckable>false</isCheckable>
+      <statusTip></statusTip>
+    </Action>
+    <Action name="animator_tools_normalize">
+      <icon></icon>
+      <text>Normalized Curves View</text>
+      <whatsThis></whatsThis>
+      <toolTip>Normalized Curves View</toolTip>
+      <iconText></iconText>
+      <activationFlags>0</activationFlags>
+      <activationConditions>0</activationConditions>
+      <shortcut></shortcut>
+      <isCheckable>true</isCheckable>
+      <statusTip></statusTip>
+    </Action>
+    <Action name="animator_tools_ghosts">
+      <icon></icon>
+      <text>Transform Onion Skin</text>
+      <whatsThis></whatsThis>
+      <toolTip>Transform Onion Skin</toolTip>
+      <iconText></iconText>
+      <activationFlags>0</activationFlags>
+      <activationConditions>0</activationConditions>
+      <shortcut>Shift+G</shortcut>
+      <isCheckable>true</isCheckable>
+      <statusTip></statusTip>
+    </Action>
+    <Action name="animator_tools_trail">
+      <icon></icon>
+      <text>Motion Trail</text>
+      <whatsThis></whatsThis>
+      <toolTip>Motion Trail</toolTip>
+      <iconText></iconText>
+      <activationFlags>0</activationFlags>
+      <activationConditions>0</activationConditions>
+      <shortcut>Shift+T</shortcut>
+      <isCheckable>true</isCheckable>
+      <statusTip></statusTip>
+    </Action>
+    <Action name="animator_tools_trail_add">
+      <icon></icon>
+      <text>Add Motion Trail Point</text>
+      <whatsThis></whatsThis>
+      <toolTip>Add Motion Trail Point</toolTip>
+      <iconText></iconText>
+      <activationFlags>0</activationFlags>
+      <activationConditions>0</activationConditions>
+      <shortcut></shortcut>
+      <isCheckable>false</isCheckable>
+      <statusTip></statusTip>
+    </Action>
+    <Action name="animator_tools_ease_auto">
+      <icon></icon>
+      <text>Curve Style: Auto Smooth</text>
+      <whatsThis></whatsThis>
+      <toolTip>Curve Style: Auto Smooth</toolTip>
+      <iconText></iconText>
+      <activationFlags>0</activationFlags>
+      <activationConditions>0</activationConditions>
+      <shortcut></shortcut>
+      <isCheckable>false</isCheckable>
+      <statusTip></statusTip>
+    </Action>
+    <Action name="animator_tools_ease_in_out">
+      <icon></icon>
+      <text>Curve Style: Ease In-Out</text>
+      <whatsThis></whatsThis>
+      <toolTip>Curve Style: Ease In-Out</toolTip>
+      <iconText></iconText>
+      <activationFlags>0</activationFlags>
+      <activationConditions>0</activationConditions>
+      <shortcut></shortcut>
+      <isCheckable>false</isCheckable>
+      <statusTip></statusTip>
+    </Action>
+    <Action name="animator_tools_ease_in">
+      <icon></icon>
+      <text>Curve Style: Ease In (slow start)</text>
+      <whatsThis></whatsThis>
+      <toolTip>Curve Style: Ease In (slow start)</toolTip>
+      <iconText></iconText>
+      <activationFlags>0</activationFlags>
+      <activationConditions>0</activationConditions>
+      <shortcut></shortcut>
+      <isCheckable>false</isCheckable>
+      <statusTip></statusTip>
+    </Action>
+    <Action name="animator_tools_ease_out">
+      <icon></icon>
+      <text>Curve Style: Ease Out (slow end)</text>
+      <whatsThis></whatsThis>
+      <toolTip>Curve Style: Ease Out (slow end)</toolTip>
+      <iconText></iconText>
+      <activationFlags>0</activationFlags>
+      <activationConditions>0</activationConditions>
+      <shortcut></shortcut>
+      <isCheckable>false</isCheckable>
+      <statusTip></statusTip>
+    </Action>
+    <Action name="animator_tools_ease_strong">
+      <icon></icon>
+      <text>Curve Style: Strong Ease In-Out</text>
+      <whatsThis></whatsThis>
+      <toolTip>Curve Style: Strong Ease In-Out</toolTip>
+      <iconText></iconText>
+      <activationFlags>0</activationFlags>
+      <activationConditions>0</activationConditions>
+      <shortcut></shortcut>
+      <isCheckable>false</isCheckable>
+      <statusTip></statusTip>
+    </Action>
+    <Action name="animator_tools_ease_overshoot">
+      <icon></icon>
+      <text>Curve Style: Overshoot</text>
+      <whatsThis></whatsThis>
+      <toolTip>Curve Style: Overshoot</toolTip>
+      <iconText></iconText>
+      <activationFlags>0</activationFlags>
+      <activationConditions>0</activationConditions>
+      <shortcut></shortcut>
+      <isCheckable>false</isCheckable>
+      <statusTip></statusTip>
+    </Action>
+    <Action name="animator_tools_ease_anticipate">
+      <icon></icon>
+      <text>Curve Style: Anticipate</text>
+      <whatsThis></whatsThis>
+      <toolTip>Curve Style: Anticipate</toolTip>
+      <iconText></iconText>
+      <activationFlags>0</activationFlags>
+      <activationConditions>0</activationConditions>
+      <shortcut></shortcut>
+      <isCheckable>false</isCheckable>
+      <statusTip></statusTip>
+    </Action>
+    <Action name="animator_tools_ease_linear">
+      <icon></icon>
+      <text>Curve Style: Linear</text>
+      <whatsThis></whatsThis>
+      <toolTip>Curve Style: Linear</toolTip>
+      <iconText></iconText>
+      <activationFlags>0</activationFlags>
+      <activationConditions>0</activationConditions>
+      <shortcut></shortcut>
+      <isCheckable>false</isCheckable>
+      <statusTip></statusTip>
+    </Action>
+    <Action name="animator_tools_ease_hold">
+      <icon></icon>
+      <text>Curve Style: Hold (stepped)</text>
+      <whatsThis></whatsThis>
+      <toolTip>Curve Style: Hold (stepped)</toolTip>
+      <iconText></iconText>
+      <activationFlags>0</activationFlags>
+      <activationConditions>0</activationConditions>
+      <shortcut></shortcut>
+      <isCheckable>false</isCheckable>
+      <statusTip></statusTip>
+    </Action>
+  </Actions>
+</ActionCollection>
