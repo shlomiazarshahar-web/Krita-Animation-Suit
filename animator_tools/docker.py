@@ -3,7 +3,7 @@ import json
 
 from krita import DockWidget, Krita
 
-from . import blocking, cleanup, curves, frames, poses
+from . import blocking, cleanup, curves, frames, loop, overlap, poses, retime
 from . import kritaui as k
 from .bandselect import BandSelect
 from .extension import EASES, window_actions
@@ -29,6 +29,8 @@ DEFAULTS = {
     "ghost_opacity": 45, "trail_range": 0,
     "hebrew_shortcuts": True,
     "breakdown": 50,
+    "loop_count": 3, "loop_offset": False, "retime_percent": 200,
+    "retime_ripple": False, "overlap_step": 2, "overlap_from_bottom": False,
 }
 
 
@@ -109,6 +111,35 @@ class AnimatorToolsDocker(DockWidget):
         inside.addLayout(self._breakdown_row())
         layout.addWidget(box)
 
+        box, inside = self._group("Timing")
+        grid = QGridLayout()
+        for i, (text, command, tip, number, option) in enumerate((
+                ("Loop", "loop",
+                 "Repeat the cycle between the first and last selected curve keys. The "
+                 "last key gets the value of the first. Keys under the repeats are "
+                 "replaced",
+                 self._spin("loop_count", 1, 100, " times"),
+                 self._option("With offset", "loop_offset",
+                              "Each repeat goes on from where the last one ended, for a "
+                              "walk that moves forward or a wheel that turns")),
+                ("Retime", "retime",
+                 "Stretch or squeeze the selected curve keys, from the first one",
+                 self._spin("retime_percent", 10, 1000, " %"),
+                 self._option("Move later keys", "retime_ripple",
+                              "Also move the keys after the selected ones, on the same "
+                              "curves")),
+                ("Overlap", "overlap",
+                 "Delay the animation of each layer selected in the Layers docker by "
+                 "this much more than the one before it, from the top down",
+                 self._spin("overlap_step", -50, 50, " frames"),
+                 self._option("Bottom layer first", "overlap_from_bottom",
+                              "Start from the lowest of the selected layers")))):
+            grid.addWidget(self._button(text, command, tip), i, 0)
+            grid.addWidget(number, i, 1)
+            grid.addWidget(option, i, 2)
+        inside.addLayout(grid)
+        layout.addWidget(box)
+
         box, inside = self._group("Transform Onion Skin")
         inside.addWidget(self._check("Show", "ghosts",
                                      "Ghosts of a layer moved by a Transform Mask (Shift+G)"))
@@ -169,7 +200,8 @@ class AnimatorToolsDocker(DockWidget):
             "blocking": self.switch_blocking, "copy_pose": self.copy_pose,
             "paste_pose": self.paste_pose,
             "mirror_pose": lambda: self.paste_pose(mirror=True),
-            "breakdown": self.breakdown}
+            "breakdown": self.breakdown,
+            "loop": self.loop, "retime": self.retime, "overlap": self.overlap}
         for ease in EASES:
             self.commands["ease_" + ease] = lambda e=ease: self.apply_ease(e)
 
@@ -227,6 +259,14 @@ class AnimatorToolsDocker(DockWidget):
         spin.setValue(self.settings[name])
         spin.valueChanged.connect(lambda value: self._set(name, value))
         return spin
+
+    def _option(self, text, name, tip):
+        """A check box that only holds a setting of a command."""
+        check = QCheckBox(text)
+        check.setToolTip(tip)
+        check.setChecked(self.settings[name])
+        check.toggled.connect(lambda on: self._set(name, on))
+        return check
 
     def _set(self, name, value):
         self.settings[name] = value
@@ -455,6 +495,20 @@ class AnimatorToolsDocker(DockWidget):
         self._set("breakdown", self.breakdown_slider.value())
         self._guard(self._drag_breakdown)
         self.drag = None
+
+    def loop(self):
+        return loop.loop(self.ui, self.undo, self.document(),
+                         self.settings["loop_count"], self.settings["loop_offset"])
+
+    def retime(self):
+        return retime.retime(self.ui, self.undo, self.document(),
+                             self.settings["retime_percent"],
+                             self.settings["retime_ripple"])
+
+    def overlap(self):
+        overlap.overlap(self.ui, self.undo, self.document(),
+                        self._view().selectedNodes(), self.settings["overlap_step"],
+                        self.settings["overlap_from_bottom"], self._say)
 
     def add_trail_point(self):
         if self.overlay is None:

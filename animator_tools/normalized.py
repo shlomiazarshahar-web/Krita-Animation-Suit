@@ -1,5 +1,6 @@
 """Normalized view of the curves docker: every curve is drawn on its own 0..1 range."""
 from . import kritaui as k
+from .curves import read_keys, replace_keys, select_keys
 from .qt import *
 
 PADDING = 18
@@ -176,29 +177,17 @@ class NormalizedView(QObject):
         if not selected:
             return
         frames = max(frames, -min(times[0] for times in selected.values()))
-        moved = []
+        changes = {}
         for row, times in selected.items():
             change = amount * self._span(row)[1]
-            for t in times:
-                moved.append((row, t + frames, [
-                    (k.SCALAR_VALUE, ui.get(row, t, k.SCALAR_VALUE) + change),
-                    (k.INTERPOLATION, ui.get(row, t, k.INTERPOLATION)),
-                    (k.TANGENTS_MODE, ui.get(row, t, k.TANGENTS_MODE)),
-                    (k.LEFT_TANGENT, ui.get(row, t, k.LEFT_TANGENT)),
-                    (k.RIGHT_TANGENT, ui.get(row, t, k.RIGHT_TANGENT))]))
-        with self.undo:
-            if frames:
-                k.trigger("remove_scalar_keyframe")
-                k.settle(self.document())
-            for row, t, values in moved:
-                for role, value in values:
-                    if value is not None and ui.get(row, t, role) != value:
-                        ui.set(row, t, role, value)
-        selection = QItemSelection()
-        for row, t, _ in moved:
-            index = ui.model.index(row, t)
-            selection.select(index, index)
-        ui.curves.selectionModel().select(selection, k.CLEAR_AND_SELECT)
+            keys = read_keys(ui, row)
+            moved = {t: keys.pop(t) for t in times}
+            for t, key in moved.items():
+                keys[t + frames] = key._replace(value=key.value + change)
+            changes[row] = keys
+        replace_keys(ui, self.undo, self.document(), changes)
+        select_keys(ui, {row: [t + frames for t in times]
+                         for row, times in selected.items()})
 
     # ---- painting -----------------------------------------------------------
 

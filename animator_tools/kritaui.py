@@ -114,6 +114,41 @@ class AnimationUi:
             self.added_keys = True
         return self.model.setData(self.model.index(row, time), value, role)
 
+    @contextmanager
+    def frames_up_to(self, last, view=None):
+        """Makes the frames up to `last` exist in the model of the curves or timeline view.
+
+        A model only has the frames up to the last key or the end of the animation, or
+        as far as the user scrolled. It ignores all others. Scrolling adds frames, and
+        scrolling back removes those that are still empty.
+        """
+        view = view or self.curves
+        model, bar = view.model(), view.horizontalScrollBar()
+        value, maximum = bar.value(), bar.maximum()
+        try:
+            place = 1000
+            while model.columnCount() <= last and place < 10 ** 8:
+                place *= 2
+                bar.setMaximum(max(place, bar.maximum()))
+                bar.setValue(place)
+                QMetaObject.invokeMethod(view, "slotUpdateInfiniteFramesCount",
+                                         Qt.ConnectionType.DirectConnection)
+            yield
+        finally:
+            if bar.value() != value or bar.maximum() != maximum:
+                bar.setValue(value)
+                bar.setMaximum(maximum)
+
+    def extend_animation(self, document, last):
+        """Make the animation reach a frame, before keys are added there.
+
+        Krita does this itself for each new key, and merges the many commands into one,
+        which UndoGroups cannot count. Use it inside `with undo:`.
+        """
+        if last > document.fullClipRangeEndTime():
+            document.setFullClipRangeEndTime(last)
+            settle(document)
+
     def is_visible(self, row):
         return bool(self.get(row, 0, CURVE_VISIBLE))
 
@@ -277,6 +312,13 @@ class UndoGroups:
         self.groups = []
         self.skipping = []
         self.busy = False
+        # Krita keeps the last 200 commands. When the list is full, a new command does
+        # not change the position, because the oldest one is dropped. Positions here
+        # include the dropped commands, so that they stay valid.
+        self.dropped = self.resets = 0
+        self.last = self._row()
+        if ui.history is not None:
+            ui.history.model().modelReset.connect(self._history_changed)
         app = Krita.instance()
         self.actions = [(app.action("edit_undo"), self._after_undo),
                         (app.action("edit_redo"), self._after_redo)]
@@ -285,19 +327,46 @@ class UndoGroups:
                 action.triggered.connect(slot)
 
     def disconnect(self):
+        if self.ui.history is not None:
+            try:
+                self.ui.history.model().modelReset.disconnect(self._history_changed)
+            except (TypeError, RuntimeError):
+                pass
         for action, slot in self.actions:
             try:
                 action.triggered.disconnect(slot)
             except (TypeError, RuntimeError, AttributeError):
                 pass
 
-    def _position(self):
+    def _row(self):
         view = self.ui.history
         return view.currentIndex().row() if view is not None else -1
 
+    def _history_changed(self):
+        if self.resets == 0:
+            QTimer.singleShot(0, self._count_dropped)
+        self.resets += 1
+
+    def _count_dropped(self):
+        # KisUndoModel resets twice for each command, and once more when the document
+        # becomes modified or saved.
+        commands, self.resets = self.resets // 2, 0
+        row = self._row()
+        # A command that is merged into the one before it looks the same as a dropped one,
+        # so look only when the list is full. 0 means no limit.
+        limit = int(Krita.instance().readSetting("", "undoStackLimit", "200"))
+        if commands and row >= self.last and row >= limit > 0:
+            self.dropped += max(commands - (row - self.last), 0)
+        self.last = row
+
+    def _position(self):
+        self._count_dropped()
+        return self._row() + self.dropped if self.ui.history is not None else -1
+
     def _texts(self, start, end):
         model = self.ui.history.model()
-        return [model.index(i, 0).data() for i in range(start + 1, end + 1)]
+        return [model.index(i - self.dropped, 0).data()
+                for i in range(start + 1, end + 1)]
 
     def __enter__(self):
         self.start = self._position()
@@ -316,6 +385,16 @@ class UndoGroups:
                 self.skipping.append(group)
         return False
 
+    def _step(self, action_name):
+        # Krita ignores undo while the image is still updating.
+        before = self._row()
+        for _ in range(100):
+            settle(self.document())
+            Krita.instance().action(action_name).trigger()
+            if self._row() != before:
+                break
+            QThread.msleep(20)
+
     def _finish(self, action_name, edge):
         if self.busy:
             return
@@ -327,9 +406,7 @@ class UndoGroups:
                     for _ in range(end - start):
                         if self._position() == (start, end)[edge]:
                             break
-                        # Krita ignores undo while the image is still updating.
-                        settle(self.document())
-                        Krita.instance().action(action_name).trigger()
+                        self._step(action_name)
                     break
         finally:
             self.busy = False
@@ -358,8 +435,7 @@ class UndoGroups:
                     self.skipping.remove(group)
                     for name in ("edit_undo", "edit_redo"):
                         for _ in range(end - start):
-                            settle(self.document())
-                            trigger(name)
+                            self._step(name)
                 finally:
                     self.busy = False
                 break

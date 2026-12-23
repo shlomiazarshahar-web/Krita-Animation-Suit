@@ -158,6 +158,42 @@
       <isCheckable>false</isCheckable>
       <statusTip></statusTip>
     </Action>
+    <Action name="animator_tools_loop">
+      <icon></icon>
+      <text>Loop Selected Keys</text>
+      <whatsThis></whatsThis>
+      <toolTip>Loop Selected Keys</toolTip>
+      <iconText></iconText>
+      <activationFlags>0</activationFlags>
+      <activationConditions>0</activationConditions>
+      <shortcut></shortcut>
+      <isCheckable>false</isCheckable>
+      <statusTip></statusTip>
+    </Action>
+    <Action name="animator_tools_retime">
+      <icon></icon>
+      <text>Retime Selected Keys</text>
+      <whatsThis></whatsThis>
+      <toolTip>Retime Selected Keys</toolTip>
+      <iconText></iconText>
+      <activationFlags>0</activationFlags>
+      <activationConditions>0</activationConditions>
+      <shortcut></shortcut>
+      <isCheckable>false</isCheckable>
+      <statusTip></statusTip>
+    </Action>
+    <Action name="animator_tools_overlap">
+      <icon></icon>
+      <text>Overlap Selected Layers</text>
+      <whatsThis></whatsThis>
+      <toolTip>Overlap Selected Layers</toolTip>
+      <iconText></iconText>
+      <activationFlags>0</activationFlags>
+      <activationConditions>0</activationConditions>
+      <shortcut></shortcut>
+      <isCheckable>false</isCheckable>
+      <statusTip></statusTip>
+    </Action>
     <Action name="animator_tools_ease_auto">
       <icon></icon>
       <text>Curve Style: Auto Smooth</text>
