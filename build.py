@@ -31,4 +31,5 @@ with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as archive:
     archive.write(os.path.join(ROOT, NAME + ".desktop"), NAME + ".desktop")
     archive.write(os.path.join(ROOT, "actions", NAME + ".action"),
                   "actions/" + NAME + ".action")
+    archive.write(os.path.join(ROOT, "LICENSE"), NAME + "/LICENSE")
 print(target)

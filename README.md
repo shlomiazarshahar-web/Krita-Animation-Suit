@@ -1,13 +1,26 @@
 # Krita Animation Suit
 
-**Animator Tools** is a Python plugin that brings Maya-style animation helpers to Krita 5.3 and later.
+**Animator Tools** is a free Python plugin that brings Maya-style animation tools to Krita: a motion trail you can drag, onion skins for transforms, normalized curves, one-click easing, pose copy and mirror, loops, retiming and more.
+
+![Krita with the Animator Tools panel, a motion trail and transform onion skins](docs/images/overview.png)
+
+**[Download the plugin (ZIP)](https://github.com/shlomiazarshahar-web/Krita-Animation-Suit/archive/refs/heads/main.zip)**
+
+It is made for Krita 5.3 and later. This is an early version, so save your work before you try it on a real project. See [Limitations](#limitations) for what was tested.
 
 ## Install
 
-1. Download this repository with **Code > Download ZIP**.
+1. [Download the ZIP](https://github.com/shlomiazarshahar-web/Krita-Animation-Suit/archive/refs/heads/main.zip). Do not unpack it.
 2. In Krita, choose **Tools > Scripts > Import Python Plugin from File...** and pick the ZIP.
 3. Agree to enable the plugin, then restart Krita.
 4. Open the panel in **Settings > Dockers > Animator Tools**.
+
+## Try it in a minute
+
+1. Draw something on a new paint layer, not on the white background, and add a **Transform Mask** to that layer.
+2. Select the mask and press `S` to set a key. Go to a later frame, pick the Transform tool, drag the drawing, press `Enter`, and then press `S` again.
+3. Press `Shift+T` for the motion trail and `Shift+G` for the onion skin.
+4. In the **Animation Curves** docker, drag around the keys to select them, and click a curve style in the panel, such as **Ease In-Out**.
 
 ## Updates
 
@@ -47,6 +60,23 @@ Turn off **Update automatically** in the panel to stop this. **Check for Updates
 
 Tools without a shortcut can get one, and the others can be changed, in **Settings > Configure Krita > Keyboard Shortcuts**.
 
+<details>
+<summary><b>Screenshots</b></summary>
+
+The panel:
+
+<img src="docs/images/panel.png" alt="The Animator Tools panel" width="300">
+
+Normalized curves, each on its own 0 to 1 range:
+
+![Normalized curves](docs/images/normalized-curves.png)
+
+Shift and Trace, with the drawings before and after the current one:
+
+![Shift and Trace](docs/images/shift-and-trace.png)
+
+</details>
+
 For the onion skin and the motion trail, select the Transform Mask itself. After that they stay visible while you work on its layer.
 
 ## Limitations
@@ -68,12 +98,22 @@ For the onion skin and the motion trail, select the Transform Mask itself. After
 - Loop, Retime and Overlap make the clip longer if their keys need it, unless that is turned off in Krita's settings.
 - An update always takes effect at the next start of Krita. If a new version does not work, import an older ZIP in the same way as in **Install**, and turn off **Update automatically**.
 - Ghosts and trails are only drawn over the canvas. They are never part of the image or the render.
-- The plugin was tested on Krita 6.0.5, which is built from the same source code as 5.3.5.
+- The tools were tested on Linux, on Krita 6.0.5, which is built from the same source code as 5.3.5. On Windows only some of them were tried, on 5.3.5. macOS was not tested.
+
+## Problems and ideas
+
+Please [open an issue](https://github.com/shlomiazarshahar-web/Krita-Animation-Suit/issues). Say which Krita version and which system you use, and what you did just before the problem.
+
+Pull requests are not accepted at the moment.
 
 ## Development
 
-The rules for contributors are in [CLAUDE.md](CLAUDE.md), with more in [docs](docs).
+The rules for working on the code are in [CLAUDE.md](CLAUDE.md), with more in [docs](docs).
 
 `python build.py` creates `dist/animator_tools.zip`, which holds only the plugin.
 
 Krita's Python API does not cover the timeline and the curves docker, so the plugin reaches them through Qt. The numbers in `animator_tools/kritaui.py` come from the source code of Krita 5.3.5. If a later version changes them, update them there.
+
+## License
+
+[GNU General Public License, version 3](LICENSE). You may use, change and share the plugin. If you share a changed version, share its source code under the same license.

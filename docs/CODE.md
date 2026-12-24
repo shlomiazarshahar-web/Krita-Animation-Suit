@@ -55,6 +55,8 @@ same branch, and replaces the plugin's folder, `.desktop` and `.action` files.
   one with uncommitted changes, never updates by itself.
 - In the source, `build.json` holds placeholders that Git fills in when GitHub makes a ZIP.
   Don't edit it. Without a commit there are no automatic updates, so a development copy is safe.
+- The README links to GitHub's ZIP of `main`. `.gitattributes` keeps `tests` and `docs` out of
+  it, because Krita's importer installs every plugin in a ZIP, and the tests have two.
 - The network goes through `QNetworkAccessManager`. It does not hold up Krita, and needs no
   threads.
 - An automatic check that did not end, as in a crash, makes the next start skip its check.
