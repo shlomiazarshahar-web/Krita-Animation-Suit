@@ -1,1 +1,4 @@
 animator_tools/build.json export-subst
+# People install the ZIP that GitHub makes. Krita would also install the test plugins.
+tests export-ignore
+docs export-ignore

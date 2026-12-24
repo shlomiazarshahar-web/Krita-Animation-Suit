@@ -4,13 +4,13 @@
 
 ![Krita with the Animator Tools panel, a motion trail and transform onion skins](docs/images/overview.png)
 
-**[Download the plugin (animator_tools.zip)](https://github.com/shlomiazarshahar-web/Krita-Animation-Suit/releases/latest/download/animator_tools.zip)**
+**[Download the plugin (ZIP)](https://github.com/shlomiazarshahar-web/Krita-Animation-Suit/archive/refs/heads/main.zip)**
 
 It is made for Krita 5.3 and later. This is an early version, so save your work before you try it on a real project. See [Limitations](#limitations) for what was tested.
 
 ## Install
 
-1. Download [animator_tools.zip](https://github.com/shlomiazarshahar-web/Krita-Animation-Suit/releases/latest/download/animator_tools.zip). Do not unpack it.
+1. [Download the ZIP](https://github.com/shlomiazarshahar-web/Krita-Animation-Suit/archive/refs/heads/main.zip). Do not unpack it.
 2. In Krita, choose **Tools > Scripts > Import Python Plugin from File...** and pick the ZIP.
 3. Agree to enable the plugin, then restart Krita.
 4. Open the panel in **Settings > Dockers > Animator Tools**.
