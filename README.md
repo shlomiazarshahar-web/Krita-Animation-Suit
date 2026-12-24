@@ -17,8 +17,8 @@ It is made for Krita 5.3 and later. This is an early version, so save your work 
 
 ## Try it in a minute
 
-1. Draw something on a paint layer, and add a **Transform Mask** to that layer.
-2. Select the mask and press `S` to set a key. Go to a later frame, move the drawing with the Transform tool, and press `S` again.
+1. Draw something on a new paint layer, not on the white background, and add a **Transform Mask** to that layer.
+2. Select the mask and press `S` to set a key. Go to a later frame, pick the Transform tool, drag the drawing, press `Enter`, and then press `S` again.
 3. Press `Shift+T` for the motion trail and `Shift+G` for the onion skin.
 4. In the **Animation Curves** docker, drag around the keys to select them, and click a curve style in the panel, such as **Ease In-Out**.
 
