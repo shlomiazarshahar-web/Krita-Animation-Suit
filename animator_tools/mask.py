@@ -1,4 +1,5 @@
 """Transform Mask animation, evaluated at any frame without moving the playhead."""
+import copy
 import math
 import xml.etree.ElementTree as ElementTree
 
@@ -62,6 +63,23 @@ class MaskMotion:
         offset = self._linear(self.static).map(self.origin + self.pivot_offset)
         position = point("transformedCenter") + offset - self.pivot_offset
         self.static["pos_x"], self.static["pos_y"] = position.x(), position.y()
+
+    def with_curves(self, curves, first, last):
+        """A copy where some channels follow other curves in a range of frames.
+
+        `curves` holds a function of the frame for each channel.
+        """
+        result = copy.copy(self)
+        result.keys = set(self.keys)
+        result.samples = dict(self.samples)
+        first, last = max(first, self.start), min(last, self.end)
+        for name, value in curves.items():
+            samples = list(self.samples[name])
+            for time in range(first, last + 1):
+                samples[time - self.start] = value(time)
+            result.samples[name] = samples
+        result._cache = {t: m for t, m in self._cache.items() if not first <= t <= last}
+        return result
 
     def _linear(self, v):
         shear = QTransform()

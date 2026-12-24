@@ -62,6 +62,66 @@
       <isCheckable>true</isCheckable>
       <statusTip></statusTip>
     </Action>
+    <Action name="animator_tools_blocking">
+      <icon></icon>
+      <text>Switch Blocking / Spline</text>
+      <whatsThis></whatsThis>
+      <toolTip>Switch Blocking / Spline</toolTip>
+      <iconText></iconText>
+      <activationFlags>0</activationFlags>
+      <activationConditions>0</activationConditions>
+      <shortcut></shortcut>
+      <isCheckable>false</isCheckable>
+      <statusTip></statusTip>
+    </Action>
+    <Action name="animator_tools_copy_pose">
+      <icon></icon>
+      <text>Copy Pose</text>
+      <whatsThis></whatsThis>
+      <toolTip>Copy Pose</toolTip>
+      <iconText></iconText>
+      <activationFlags>0</activationFlags>
+      <activationConditions>0</activationConditions>
+      <shortcut>Shift+P</shortcut>
+      <isCheckable>false</isCheckable>
+      <statusTip></statusTip>
+    </Action>
+    <Action name="animator_tools_paste_pose">
+      <icon></icon>
+      <text>Paste Pose</text>
+      <whatsThis></whatsThis>
+      <toolTip>Paste Pose</toolTip>
+      <iconText></iconText>
+      <activationFlags>0</activationFlags>
+      <activationConditions>0</activationConditions>
+      <shortcut>Shift+V</shortcut>
+      <isCheckable>false</isCheckable>
+      <statusTip></statusTip>
+    </Action>
+    <Action name="animator_tools_mirror_pose">
+      <icon></icon>
+      <text>Paste Pose Mirrored</text>
+      <whatsThis></whatsThis>
+      <toolTip>Paste Pose Mirrored</toolTip>
+      <iconText></iconText>
+      <activationFlags>0</activationFlags>
+      <activationConditions>0</activationConditions>
+      <shortcut>Shift+H</shortcut>
+      <isCheckable>false</isCheckable>
+      <statusTip></statusTip>
+    </Action>
+    <Action name="animator_tools_breakdown">
+      <icon></icon>
+      <text>Breakdown</text>
+      <whatsThis></whatsThis>
+      <toolTip>Breakdown</toolTip>
+      <iconText></iconText>
+      <activationFlags>0</activationFlags>
+      <activationConditions>0</activationConditions>
+      <shortcut>Shift+B</shortcut>
+      <isCheckable>false</isCheckable>
+      <statusTip></statusTip>
+    </Action>
     <Action name="animator_tools_ghosts">
       <icon></icon>
       <text>Transform Onion Skin</text>
@@ -98,11 +158,95 @@
       <isCheckable>false</isCheckable>
       <statusTip></statusTip>
     </Action>
+    <Action name="animator_tools_loop">
+      <icon></icon>
+      <text>Loop Selected Keys</text>
+      <whatsThis></whatsThis>
+      <toolTip>Loop Selected Keys</toolTip>
+      <iconText></iconText>
+      <activationFlags>0</activationFlags>
+      <activationConditions>0</activationConditions>
+      <shortcut></shortcut>
+      <isCheckable>false</isCheckable>
+      <statusTip></statusTip>
+    </Action>
+    <Action name="animator_tools_retime">
+      <icon></icon>
+      <text>Retime Selected Keys</text>
+      <whatsThis></whatsThis>
+      <toolTip>Retime Selected Keys</toolTip>
+      <iconText></iconText>
+      <activationFlags>0</activationFlags>
+      <activationConditions>0</activationConditions>
+      <shortcut></shortcut>
+      <isCheckable>false</isCheckable>
+      <statusTip></statusTip>
+    </Action>
+    <Action name="animator_tools_overlap">
+      <icon></icon>
+      <text>Overlap Selected Layers</text>
+      <whatsThis></whatsThis>
+      <toolTip>Overlap Selected Layers</toolTip>
+      <iconText></iconText>
+      <activationFlags>0</activationFlags>
+      <activationConditions>0</activationConditions>
+      <shortcut></shortcut>
+      <isCheckable>false</isCheckable>
+      <statusTip></statusTip>
+    </Action>
     <Action name="animator_tools_update">
       <icon></icon>
       <text>Check for Animator Tools Updates</text>
       <whatsThis></whatsThis>
       <toolTip>Check for Animator Tools Updates</toolTip>
+      <iconText></iconText>
+      <activationFlags>0</activationFlags>
+      <activationConditions>0</activationConditions>
+      <shortcut></shortcut>
+      <isCheckable>false</isCheckable>
+      <statusTip></statusTip>
+    </Action>
+    <Action name="animator_tools_trail_edit">
+      <icon></icon>
+      <text>Edit Motion Trail</text>
+      <whatsThis></whatsThis>
+      <toolTip>Edit Motion Trail</toolTip>
+      <iconText></iconText>
+      <activationFlags>0</activationFlags>
+      <activationConditions>0</activationConditions>
+      <shortcut>Shift+E</shortcut>
+      <isCheckable>true</isCheckable>
+      <statusTip></statusTip>
+    </Action>
+    <Action name="animator_tools_shift_trace">
+      <icon></icon>
+      <text>Shift and Trace</text>
+      <whatsThis></whatsThis>
+      <toolTip>Shift and Trace</toolTip>
+      <iconText></iconText>
+      <activationFlags>0</activationFlags>
+      <activationConditions>0</activationConditions>
+      <shortcut>Shift+Q</shortcut>
+      <isCheckable>true</isCheckable>
+      <statusTip></statusTip>
+    </Action>
+    <Action name="animator_tools_shift_move">
+      <icon></icon>
+      <text>Shift and Trace: Move Drawings</text>
+      <whatsThis></whatsThis>
+      <toolTip>Shift and Trace: Move Drawings</toolTip>
+      <iconText></iconText>
+      <activationFlags>0</activationFlags>
+      <activationConditions>0</activationConditions>
+      <shortcut>Shift+A</shortcut>
+      <isCheckable>true</isCheckable>
+      <statusTip></statusTip>
+    </Action>
+    <Action name="animator_tools_shift_reset">
+      <icon></icon>
+      <text>Shift and Trace: Reset</text>
+      <whatsThis></whatsThis>
+      <toolTip>Shift and Trace: Reset</toolTip>
       <iconText></iconText>
       <activationFlags>0</activationFlags>
       <activationConditions>0</activationConditions>
@@ -211,6 +355,114 @@
       <text>Curve Style: Hold (stepped)</text>
       <whatsThis></whatsThis>
       <toolTip>Curve Style: Hold (stepped)</toolTip>
+      <iconText></iconText>
+      <activationFlags>0</activationFlags>
+      <activationConditions>0</activationConditions>
+      <shortcut></shortcut>
+      <isCheckable>false</isCheckable>
+      <statusTip></statusTip>
+    </Action>
+    <Action name="animator_tools_mark_key">
+      <icon></icon>
+      <text>Mark Drawing: Key</text>
+      <whatsThis></whatsThis>
+      <toolTip>Mark Drawing: Key</toolTip>
+      <iconText></iconText>
+      <activationFlags>0</activationFlags>
+      <activationConditions>0</activationConditions>
+      <shortcut>Alt+1</shortcut>
+      <isCheckable>false</isCheckable>
+      <statusTip></statusTip>
+    </Action>
+    <Action name="animator_tools_mark_breakdown">
+      <icon></icon>
+      <text>Mark Drawing: Breakdown</text>
+      <whatsThis></whatsThis>
+      <toolTip>Mark Drawing: Breakdown</toolTip>
+      <iconText></iconText>
+      <activationFlags>0</activationFlags>
+      <activationConditions>0</activationConditions>
+      <shortcut>Alt+2</shortcut>
+      <isCheckable>false</isCheckable>
+      <statusTip></statusTip>
+    </Action>
+    <Action name="animator_tools_mark_inbetween">
+      <icon></icon>
+      <text>Mark Drawing: Inbetween</text>
+      <whatsThis></whatsThis>
+      <toolTip>Mark Drawing: Inbetween</toolTip>
+      <iconText></iconText>
+      <activationFlags>0</activationFlags>
+      <activationConditions>0</activationConditions>
+      <shortcut>Alt+3</shortcut>
+      <isCheckable>false</isCheckable>
+      <statusTip></statusTip>
+    </Action>
+    <Action name="animator_tools_mark_none">
+      <icon></icon>
+      <text>Mark Drawing: None</text>
+      <whatsThis></whatsThis>
+      <toolTip>Mark Drawing: None</toolTip>
+      <iconText></iconText>
+      <activationFlags>0</activationFlags>
+      <activationConditions>0</activationConditions>
+      <shortcut>Alt+0</shortcut>
+      <isCheckable>false</isCheckable>
+      <statusTip></statusTip>
+    </Action>
+    <Action name="animator_tools_mark_previous">
+      <icon></icon>
+      <text>Previous Drawing with the Same Mark</text>
+      <whatsThis></whatsThis>
+      <toolTip>Previous Drawing with the Same Mark</toolTip>
+      <iconText></iconText>
+      <activationFlags>0</activationFlags>
+      <activationConditions>0</activationConditions>
+      <shortcut>Alt+Left</shortcut>
+      <isCheckable>false</isCheckable>
+      <statusTip></statusTip>
+    </Action>
+    <Action name="animator_tools_mark_next">
+      <icon></icon>
+      <text>Next Drawing with the Same Mark</text>
+      <whatsThis></whatsThis>
+      <toolTip>Next Drawing with the Same Mark</toolTip>
+      <iconText></iconText>
+      <activationFlags>0</activationFlags>
+      <activationConditions>0</activationConditions>
+      <shortcut>Alt+Right</shortcut>
+      <isCheckable>false</isCheckable>
+      <statusTip></statusTip>
+    </Action>
+    <Action name="animator_tools_hold_1">
+      <icon></icon>
+      <text>Hold Drawings: On 1s</text>
+      <whatsThis></whatsThis>
+      <toolTip>Hold Drawings: On 1s</toolTip>
+      <iconText></iconText>
+      <activationFlags>0</activationFlags>
+      <activationConditions>0</activationConditions>
+      <shortcut></shortcut>
+      <isCheckable>false</isCheckable>
+      <statusTip></statusTip>
+    </Action>
+    <Action name="animator_tools_hold_2">
+      <icon></icon>
+      <text>Hold Drawings: On 2s</text>
+      <whatsThis></whatsThis>
+      <toolTip>Hold Drawings: On 2s</toolTip>
+      <iconText></iconText>
+      <activationFlags>0</activationFlags>
+      <activationConditions>0</activationConditions>
+      <shortcut></shortcut>
+      <isCheckable>false</isCheckable>
+      <statusTip></statusTip>
+    </Action>
+    <Action name="animator_tools_hold_3">
+      <icon></icon>
+      <text>Hold Drawings: On 3s</text>
+      <whatsThis></whatsThis>
+      <toolTip>Hold Drawings: On 3s</toolTip>
       <iconText></iconText>
       <activationFlags>0</activationFlags>
       <activationConditions>0</activationConditions>

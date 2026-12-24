@@ -28,11 +28,19 @@ tests/krita/exec.sh 6 any_script.py   # runs a script in the Krita that is open
 - After `setActiveNode` on 5.2.2, continue in the next script. `test_drawings_*` are an example.
 - `test_update.py` needs `python3 tests/krita/update_server.py &`. It replaces the installed
   plugin. `start.sh 6 keep` then starts Krita with the version that the update installed.
+- `test_shortcuts.py` checks every default shortcut for a second owner, and with Hebrew key codes.
+  Run it after a merge that brings shortcuts together.
 - `test_overlay.py` needs `test_curves.py` before it, in the same `run.sh`.
+- `tests/isolated` starts a fresh Krita for each script, several at once, and closes it:
+  `python3 tests/isolated/run.py [--root /opt/ten] tests/isolated/test_*.py`. Without `--root`
+  it runs on 5.2.2. Use it for tests that a full undo list or many documents would disturb.
 - Real key presses: `DISPLAY=:91 xdotool key ...` (`:90` for Qt 5), after `setxkbmap il` for a
   Hebrew layout.
 - Known failures on 5.2.2 only: "matrix equals Krita's" and "ghost overlaps the real frame"
   (5.2 calculates masks in another way), "S sets key" (the active layer changes late), and now and then "one undo reverts style".
+
+Tools that are used on the canvas have their scripts in `tests/canvas`. `run.sh` there runs
+each script in a Krita of its own, with a real mouse, and all of them at the same time.
 
 ## Check for every feature
 

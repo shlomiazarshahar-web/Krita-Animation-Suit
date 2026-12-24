@@ -24,7 +24,7 @@ drag(c(30)+QPointF(-20,-15),c(30)+QPointF(15,15),Qt.KeyboardModifier.ShiftModifi
 ck("shift adds",s1.get(R['pos_x'])==[6,12,18,30],s1)
 ck("nothing moved",{r:ui.key_times(r) for r in ui.rows()}==allk)
 drag(c(12),c(12)+QPointF(0,-30)); v=ui.get(R['pos_x'],12,K.SCALAR_VALUE); ck("dragging a key still moves the selection",v>base+51 and ui.get(R['pos_x'],18,K.SCALAR_VALUE)>base+51,v)
-A.action("edit_undo").trigger(); d.waitForDone(); wait(200); ck("undo drag",near(ui.get(R['pos_x'],12,K.SCALAR_VALUE),base+50))
+idle(); A.action("edit_undo").trigger(); d.waitForDone(); wait(200); ck("undo drag",near(ui.get(R['pos_x'],12,K.SCALAR_VALUE),base+50))
 drag(c(6)+QPointF(5,40),c(6)+QPointF(9,45)); ck("empty area clears",not ui.selected_keys(),ui.selected_keys())
 # handles
 def sel(*ts):
@@ -34,12 +34,12 @@ def sel(*ts):
 sel(24,30); A.action("animator_tools_ease_strong").trigger(); d.waitForDone(); wait(200); sel(24); sm.setCurrentIndex(mdl.index(R['pos_x'],24),K.NO_UPDATE)
 tg=ui.get(R['pos_x'],24,K.RIGHT_TANGENT); h=c(24)+QPointF(tg.x()*ui.time_header.defaultSectionSize(),-tg.y()*(at.band_select._pixels_per_unit() or 0)); print(tg,c(24),h)
 drag(h,h+QPointF(10,-20)); t2=ui.get(R['pos_x'],24,K.RIGHT_TANGENT); ck("handle still draggable",t2!=tg and near(ui.get(R['pos_x'],24,K.SCALAR_VALUE),base+50),(tg,t2))
-A.action("edit_undo").trigger(); d.waitForDone(); wait(150)
+idle(); A.action("edit_undo").trigger(); d.waitForDone(); wait(150)
 # dead curve keys: 6,12,18,24 are equal; other channels flat 0..30
 sm.clearSelection(); at.run("clean_keys"); d.waitForDone(); wait(200); print(at.status.text())
 kt={n_:ui.key_times(i) for n_,i in R.items()}
 ck("dead curve keys",kt['pos_x']==[0,6,24,30] and all(v_==[0,30] for n_,v_ in kt.items() if n_!='pos_x'),kt)
 ck("curve unchanged",near(ui.get(R['pos_x'],15,K.SCALAR_VALUE),base+50) and near(ui.get(R['pos_x'],3,K.SCALAR_VALUE),base+25))
-if ui.history: A.action("edit_undo").trigger(); d.waitForDone(); wait(300); ck("one undo",{r:ui.key_times(r) for r in ui.rows()}==allk,ui.key_times(R['pos_x']))
+if ui.history: idle(); A.action("edit_undo").trigger(); d.waitForDone(); wait(300); ck("one undo",{r:ui.key_times(r) for r in ui.rows()}==allk,ui.key_times(R['pos_x']))
 sel(6,12,18); at.run("clean_keys"); d.waitForDone(); wait(200); ck("only the selected keys",ui.key_times(R['pos_x'])==[0,6,18,24,30] and ui.key_times(R['pos_y'])==allk[R['pos_y']],ui.key_times(R['pos_x']))
 print("fails",fails)

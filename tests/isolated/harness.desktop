@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Service
+ServiceTypes=Krita/PythonPlugin
+X-KDE-Library=harness
+X-Python-2-Compatible=false
+Name=Animator Tools test harness
+Comment=Runs a test script inside Krita
