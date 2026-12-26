@@ -215,7 +215,10 @@ class Pose:
 # ---- breakdown --------------------------------------------------------------
 
 def breakdown_values(ui, rows, time, amount):
-    """{row: value} between the keys before and after a frame, 0 to 1 of the way."""
+    """{row: value} between the keys before and after a frame.
+
+    An amount of 0 is the key before and 1 the key after. Beyond them it goes past.
+    """
     result = {}
     for row in rows:
         keys = ui.key_times(row)

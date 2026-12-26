@@ -74,10 +74,14 @@ ck("breakdown 30%", near(val("pos_x", 15), base + 85) and near(val("rotation_z",
 at.breakdown_slider.setValue(80); at.run("breakdown"); d.waitForDone(); wait(200)
 ck("again, from the same neighbors", near(val("pos_x", 15), base + 60), val("pos_x", 15))
 press(undo_); press(undo_); ck("undo breakdown", snap() == s0)
+for amount, x in ((-50, 125), (150, 25)):
+    at.breakdown_slider.setValue(amount); at.run("breakdown"); d.waitForDone(); wait(200)
+    ck("breakdown %d%%" % amount, near(val("pos_x", 15), base + x) and near(val("rotation_z", 15), 30 - amount / 2), val("pos_x", 15))
+    press(undo_); ck("undo %d%%" % amount, snap() == s0)
 go(19); at.breakdown_slider.setValue(50); at.run("breakdown"); d.waitForDone(); wait(200)
 ck("next to a key", near(val("pos_x", 19), base + 75) and near(val("pos_x", 20), base + 50)); press(undo_)
 go(15); slider = at.breakdown_slider; h0 = steps(); slider.setSliderDown(True)
-for v in (10, 35, 60):
+for v in (10, -40, 60, 140):
     slider.setSliderPosition(v); wait(60)
     while at.drag and at.drag.busy: wait(20)
     wait(100)
