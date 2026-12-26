@@ -56,6 +56,7 @@ Turn off **Update automatically** in the panel to stop this. **Check for Updates
 | Edit Motion Trail | `Shift+E` | Drag a point of the path on the canvas, and the position curves follow. White dots are keys. Dragging another dot adds a key. Hold `Shift` to keep to one axis. |
 | Shift and Trace | `Shift+Q` | Shows the drawings before and after the current one on top of the canvas. |
 | Move Drawings | `Shift+A` | Moves and rotates those two pictures, to line them up and draw between them. The drawings themselves do not change. |
+| Render Animation | | Everything from Krita's **File > Render Animation** window, always open in the panel: frame range, image sequence, video, formats and their options. The button renders with these settings. The range, the speed and the size follow the document, and each open document keeps its own settings. |
 | Shortcuts in Hebrew layout | | Makes all of Krita's shortcuts, not only this plugin's, work while the keyboard is set to Hebrew, also after you move a slider. Text fields still type Hebrew. |
 | Check for Updates | | Installs the newest version of the plugin. It takes effect after a restart of Krita. |
 | Restart Krita | | Closes Krita and opens it again. The button shows after an update. As an action it is always there, so it can get a shortcut. |
@@ -98,6 +99,8 @@ For the onion skin and the motion trail, select the Transform Mask itself. After
 - Retime puts keys on whole frames, so uneven percentages round a little.
 - Overlap skips layers without animation, and does not run if one of the layers it has to move is locked or hidden.
 - Loop, Retime and Overlap make the clip longer if their keys need it, unless that is turned off in Krita's settings.
+- The Render Animation section is empty until the document has a keyframe, because Krita renders only animations. It reads Krita's last settings once for each document, so a later change in Krita's own window does not show in the panel.
+- For HDR video, use Krita's own **File > Render Animation**.
 - An update always takes effect at the next start of Krita. If a new version does not work, import an older ZIP in the same way as in **Install**, and turn off **Update automatically**.
 - Ghosts and trails are only drawn over the canvas. They are never part of the image or the render.
 - The tools were tested on Linux, on Krita 6.0.5, which is built from the same source code as 5.3.5. On Windows only some of them were tried, on 5.3.5. macOS was not tested.

@@ -33,6 +33,8 @@ tests/krita/exec.sh 6 any_script.py   # runs a script in the Krita that is open
   Run it after a merge that brings shortcuts together.
 - `test_hebrew_all.py` checks that every shortcut of Krita itself is found in a Hebrew layout.
 - `test_sections.py` saves pictures of the panel, closed and open, in `/work/h6` (or `h5`).
+- `test_render.py` renders real files, and needs `ffmpeg` in both Kritas (`setup.sh`). Its
+  pictures of the panel and the option dialogs are in `/work/h6/render`.
 - `test_overlay.py` needs `test_curves.py` before it, in the same `run.sh`.
 - `tests/isolated` starts a fresh Krita for each script, several at once, and closes it:
   `python3 tests/isolated/run.py [--root /opt/ten] tests/isolated/test_*.py`. Without `--root`

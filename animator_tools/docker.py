@@ -12,6 +12,7 @@ from .layout import HebrewShortcuts
 from .normalized import NormalizedView
 from .overlay import Overlay
 from .qt import *
+from .render import RenderPanel
 from .restart import restarter
 from .sections import Section
 from .update import describe, updater
@@ -66,6 +67,9 @@ class AnimatorToolsDocker(DockWidget):
         self.timer = QTimer(self, interval=60)
         self.timer.timeout.connect(self._tick)
         self.timer.start()
+        self.render_timer = QTimer(self, interval=400)
+        self.render_timer.timeout.connect(self._refresh_render)
+        self.render_timer.start()
 
     # ---- interface ----------------------------------------------------------
 
@@ -247,6 +251,14 @@ class AnimatorToolsDocker(DockWidget):
         inside.addLayout(form)
         layout.addWidget(box)
 
+        box, inside = self._group("Render Animation")
+        self.render_panel = RenderPanel(self.document, self._say)
+        inside.addWidget(self.render_panel)
+        inside.addWidget(self._button(
+            "Render Animation", "render",
+            "Render with the settings above, the same way as File > Render Animation"))
+        layout.addWidget(box)
+
         box, inside = self._group("Keyboard")
         inside.addWidget(self._check(
             "Shortcuts in Hebrew layout", "hebrew_shortcuts",
@@ -300,6 +312,7 @@ class AnimatorToolsDocker(DockWidget):
             "breakdown": self.breakdown,
             "loop": self.loop, "retime": self.retime, "overlap": self.overlap,
             "shift_reset": self.reset_shift}
+        self.commands["render"] = self.render_panel.render
         self.commands["update"] = self.update_plugin
         self.commands["restart"] = restarter.request
         for ease in EASES:
@@ -492,6 +505,10 @@ class AnimatorToolsDocker(DockWidget):
             self._make_overlay()
         if self.overlay is not None:
             self.overlay.refresh()
+
+    def _refresh_render(self):
+        if self.ui is not None and self.render_panel.isVisible():
+            self.render_panel.refresh()
 
     def _make_overlay(self):
         view, widget = self._view(), self._canvas_widget()

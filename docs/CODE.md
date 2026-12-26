@@ -20,6 +20,7 @@
 | `loop.py` | Loop. `looped` calculates the keys, without Krita |
 | `retime.py` | Retime. `retimed` calculates the keys, without Krita |
 | `overlap.py` | Overlap: moves the frames of several layers through the timeline |
+| `render.py` | The Render Animation section, which works through Krita's own dialog |
 | `normalized.py` | The normalized view of the curves docker |
 | `zoom.py` | Zoom and pan of the curves docker with the mouse |
 | `mask.py` | Calculates a Transform Mask at any frame. No interface |
@@ -158,6 +159,15 @@ is partial, and answers from memory are often wrong.
   docker that is made or moved then loses its place, so `docker.py` waits for a document.
 - `restoreDockWidget` puts a docker that is made after the start where it was last time. It
   needs a fixed `objectName`.
+
+### Krita's own dialogs
+
+- `render.py` uses Krita's modal render dialog without showing it: on its `Polish` event it
+  gets `WA_DontShowOnScreen`. The dialog lives only until `trigger` returns, so touch it only
+  from the event loop that it runs.
+- Krita's dialogs are `KoDialog`. Find their buttons by role. `QDialogButtonBox.button` does
+  not know them.
+- Private slots can be called with `QMetaObject.invokeMethod`.
 
 ### Undo
 
