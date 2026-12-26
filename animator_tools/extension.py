@@ -48,6 +48,7 @@ class AnimatorToolsExtension(Extension):
                 ("trail", "Motion Trail"),
                 ("trail_add", "Add Motion Trail Point"),
                 ("update", "Check for Animator Tools Updates"),
+                ("restart", "Restart Krita"),
                 ("trail_edit", "Edit Motion Trail"),
                 ("shift_trace", "Shift and Trace"),
                 ("shift_move", "Shift and Trace: Move Drawings"),

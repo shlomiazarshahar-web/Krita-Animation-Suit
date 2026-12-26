@@ -75,10 +75,12 @@ ck("source copy asks first", up.needs_confirmation())
 labels = [l for l in at.findChildren(QLabel)]
 button = [b for b in at.findChildren(QPushButton) if b.text() == "Check for Updates"][0]
 
+restart = [b for b in at.findChildren(QPushButton) if b.text() == "Restart Krita"][0]
 set_build("aaa1", "main")
 head("aaa1", "main")
 button.click()
 ck("button is off while busy", not button.isEnabled())
+ck("no restart button yet", restart.isHidden())
 ck("up to date", finish() == "The plugin is up to date", up.last_message)
 ck("button is on again", button.isEnabled())
 ck("message in the panel", any(l.text() == up.last_message for l in labels))
@@ -143,6 +145,7 @@ commit("ccc3", "test", {"animator_tools/new.py": b"x = 1\n", "actions/animator_t
 up.start_automatic()
 ck("automatic update", "Restart Krita" in finish(), up.last_message)
 now = disk()
+ck("restart button shows", not restart.isHidden())
 ck("files replaced", now["animator_tools/new.py"] == b"x = 1\n" and now["action"] == action
    and "animator_tools/gone.py" not in now and clean())
 ck("version saved", U.read_build() == {"commit": "ccc3", "branch": "test", "date": "2027-01-02T03:04:05Z"}, U.read_build())
