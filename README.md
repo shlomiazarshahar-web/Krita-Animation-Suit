@@ -56,7 +56,7 @@ Turn off **Update automatically** in the panel to stop this. **Check for Updates
 | Edit Motion Trail | `Shift+E` | Drag a point of the path on the canvas, and the position curves follow. White dots are keys. Dragging another dot adds a key. Hold `Shift` to keep to one axis. |
 | Shift and Trace | `Shift+Q` | Shows the drawings before and after the current one on top of the canvas. |
 | Move Drawings | `Shift+A` | Moves and rotates those two pictures, to line them up and draw between them. The drawings themselves do not change. |
-| Shortcuts in Hebrew layout | | Makes Krita's shortcuts work while the keyboard is set to Hebrew. |
+| Shortcuts in Hebrew layout | | Makes all of Krita's shortcuts, not only this plugin's, work while the keyboard is set to Hebrew, also after you move a slider. Text fields still type Hebrew. |
 | Check for Updates | | Installs the newest version of the plugin. It takes effect after a restart of Krita. |
 
 Tools without a shortcut can get one, and the others can be changed, in **Settings > Configure Krita > Keyboard Shortcuts**.

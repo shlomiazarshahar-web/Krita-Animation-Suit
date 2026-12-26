@@ -212,5 +212,8 @@ is partial, and answers from memory are often wrong.
   alone misses them, so `layout.py` follows both.
 - On Windows, some Hebrew keys type punctuation, such as `/` on Q. The key code alone does
   not tell the layout, so `layout.py` asks Windows for it.
+- The focus is often not on the canvas. After a drag, Krita's sliders keep it, with a read-only
+  text field, and letters still run shortcuts. So `layout.py` asks if a widget can take text
+  now, not only what class it is. On the canvas, `ImEnabled` tells if a text is being edited.
 - On Windows, Qt 5 never finds a shortcut with Ctrl or Alt in a Hebrew layout, though it
   reports the key as Latin. So `layout.py` looks up the action and runs it itself.

@@ -8,6 +8,8 @@ from .qt import *
 # Physical keys by scan code (set 1, as on Windows), with their US English character.
 _ROWS = ((0x10, "QWERTYUIOP[]"), (0x1E, "ASDFGHJKL;'`"), (0x2B, "\\ZXCVBNM,./"))
 LATIN = {start + i: ord(char) for start, row in _ROWS for i, char in enumerate(row)}
+# What Shift types on the punctuation keys. A shortcut can be saved as Ctrl+< or Ctrl+Shift+,.
+SHIFTED = dict(zip("[];'`\\,./", "{}:\"~|<>?"))
 ON_WINDOWS = QGuiApplication.platformName() == "windows"
 # Linux reports the same codes, 8 higher.
 SCAN_OFFSET = {"windows": 0, "xcb": 8, "wayland": 8}.get(QGuiApplication.platformName())
@@ -19,8 +21,6 @@ try:
     _get_layout.restype = ctypes.c_size_t
 except (ImportError, AttributeError, OSError):
     _get_layout = None  # Not Windows.
-
-TEXT_WIDGETS = (QLineEdit, QTextEdit, QPlainTextEdit, QAbstractSpinBox)
 
 
 def _is_hebrew(key):
@@ -80,15 +80,25 @@ class HebrewShortcuts(QObject):
         return window is not None
 
     def _takes_text(self, widget):
-        if isinstance(widget, TEXT_WIDGETS) or "Quick" in widget.metaObject().className():
-            return True
-        if isinstance(widget, QComboBox) and widget.isEditable():
-            return True
-        if "Canvas" in widget.metaObject().className():
-            for button in self.main_window.findChildren(QToolButton, "SvgTextTool"):
-                if button.isChecked():
-                    return True
-        return False
+        """Whether a letter would be typed there now, and not run a shortcut."""
+        name = widget.metaObject().className()
+        if "Canvas" in name:
+            # Only while a text is being edited, not whenever the text tool is active.
+            return bool(widget.inputMethodQuery(Qt.InputMethodQuery.ImEnabled))
+        if isinstance(widget, QAbstractSpinBox):
+            widget = widget.findChild(QLineEdit)
+        elif isinstance(widget, QComboBox):
+            widget = widget.lineEdit()
+        # Krita's sliders keep the focus after a drag, but are read-only until they are edited.
+        if isinstance(widget, (QLineEdit, QTextEdit, QPlainTextEdit)):
+            return not widget.isReadOnly()
+        return "Quick" in name
+
+    def _is_typing(self, widget, event):
+        """Ctrl+S has to save also from a text box. AltGr (Ctrl+Alt) types characters."""
+        control = bool(event.modifiers() & Qt.KeyboardModifier.ControlModifier)
+        alt = bool(event.modifiers() & Qt.KeyboardModifier.AltModifier)
+        return control == alt and self._takes_text(widget)
 
     def _latin_key(self, event):
         """The key in an English layout, or None if nothing has to change."""
@@ -133,7 +143,7 @@ class HebrewShortcuts(QObject):
             self._send(widget, kind, latin, event)
             return True
         latin = self._latin_key(event)
-        if latin is None or self._takes_text(widget):
+        if latin is None or self._is_typing(widget, event):
             return False
         if kind == QEvent.Type.ShortcutOverride:
             # Stops a shortcut of the Hebrew character. The key press follows.
@@ -153,7 +163,7 @@ class HebrewShortcuts(QObject):
         if self._send(widget, QEvent.Type.ShortcutOverride, latin, event):
             self._send(widget, QEvent.Type.KeyPress, latin, event)
             return "used by the panel in focus"
-        action = self._action(QKeySequence(name), widget)
+        action = self._action(self._sequences(latin, event.modifiers()), widget)
         if action is None:
             self._send(widget, QEvent.Type.KeyPress, latin, event)
             return "no shortcut"
@@ -162,19 +172,21 @@ class HebrewShortcuts(QObject):
             QTimer.singleShot(0, action.trigger)
         return action.text().replace("&", "") or action.objectName()
 
-    def _action(self, sequence, widget):
-        """The enabled action that has this shortcut where the focus is."""
+    def _action(self, sequences, widget):
+        """The enabled action that has one of these shortcuts where the focus is."""
+        def matches(action):
+            return action.isEnabled() and any(
+                sequence in sequences for sequence in action.shortcuts())
+
         local = (Qt.ShortcutContext.WidgetShortcut,
                  Qt.ShortcutContext.WidgetWithChildrenShortcut)
         while widget is not None:
             for action in widget.actions():
-                if (action.isEnabled() and action.shortcutContext() in local
-                        and sequence in action.shortcuts()):
+                if action.shortcutContext() in local and matches(action):
                     return action
             widget = widget.parentWidget()
         for action in self.main_window.actions():
-            if (action.isEnabled() and action.shortcutContext() not in local
-                    and sequence in action.shortcuts()):
+            if action.shortcutContext() not in local and matches(action):
                 return action
         return None
 
@@ -184,11 +196,22 @@ class HebrewShortcuts(QObject):
             (Qt.KeyboardModifier.AltModifier, "Alt+"),
             (Qt.KeyboardModifier.ShiftModifier, "Shift+")) if modifiers & flag) + chr(latin)
 
+    def _sequences(self, latin, modifiers):
+        """All the ways to write this key as a shortcut, as Qt accepts them."""
+        name = self._sequence(latin, modifiers)
+        names = [name]
+        if modifiers & Qt.KeyboardModifier.ShiftModifier and chr(latin) in SHIFTED:
+            names.append(name[:-1] + SHIFTED[chr(latin)])
+            names.append(names[-1].replace("Shift+", ""))
+        return [QKeySequence(each) for each in names]
+
     def _send(self, widget, kind, latin, event):
         """Deliver the event with the English key. True if the widget took it."""
         modifiers = event.modifiers()
         text = chr(latin)
-        if not modifiers & Qt.KeyboardModifier.ShiftModifier:
+        if modifiers & (Qt.KeyboardModifier.ControlModifier | Qt.KeyboardModifier.AltModifier):
+            text = ""  # So that no text box types it.
+        elif not modifiers & Qt.KeyboardModifier.ShiftModifier:
             text = text.lower()
         copy = QKeyEvent(kind, latin, modifiers, text, event.isAutoRepeat())
         if kind == QEvent.Type.ShortcutOverride:
