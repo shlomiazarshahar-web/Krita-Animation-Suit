@@ -174,6 +174,12 @@ is partial, and answers from memory are often wrong.
   lives on. It shows only when a collection happens in between, so test with `gc.collect()`
   on a fast timer, as `test_update.py` does.
 
+- Closing a window or Krita resets the undo list and deletes the widgets, while calls from
+  `QTimer.singleShot` still wait. A method of a `QObject` is then skipped, but a lambda, an
+  inner function or a method of a plain class runs and fails with "wrapped C/C++ object has
+  been deleted". Use `kritaui.later` for those, with a widget that they need.
+  `tests/isolated/test_close.py` checks this.
+
 ### Drawing over the canvas
 
 - The overlay is a transparent widget. It must let the mouse through unless the user is

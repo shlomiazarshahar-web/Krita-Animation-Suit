@@ -5,7 +5,7 @@ moves frames in the timeline, which can move everything a layer has in one comma
 """
 from . import kritaui as k
 from .drawings import DrawnLayer
-from .qt import Qt, QTimer
+from .qt import Qt
 
 
 def layer_order(root):
@@ -78,11 +78,13 @@ def overlap(ui, undo, document, nodes, step, from_bottom, say):
         return False
 
     def go_on(tries=40):
+        if document.rootNode() is None:
+            return  # The document was closed meanwhile.
         rows = _timeline_rows(ui, document)
         if rows is None and tries:
-            QTimer.singleShot(50, lambda: go_on(tries - 1))
+            k.later(ui.timeline, 50, lambda: go_on(tries - 1))
         elif rows is not None and pin_next():
-            QTimer.singleShot(0, go_on)
+            k.later(ui.timeline, 0, go_on)
         else:
             finish(rows)
 
@@ -97,7 +99,7 @@ def overlap(ui, undo, document, nodes, step, from_bottom, say):
                 node.setPinnedToTimeline(False)
         if message:
             say(message)
-    QTimer.singleShot(0, go_on)
+    k.later(ui.timeline, 0, go_on)
     return None
 
 
