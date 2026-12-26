@@ -1,4 +1,6 @@
 """Normalized view of the curves docker: every curve is drawn on its own 0..1 range."""
+import math
+
 from . import kritaui as k
 from .curves import read_keys, replace_keys, select_keys
 from .qt import *
@@ -17,6 +19,7 @@ class NormalizedView(QObject):
         self.header = ui.values_header.viewport()
         self.enabled = False
         self.curves = None
+        self.show_all()
         self.press = self.drag = self.band = None
         for signal in (ui.model.dataChanged, ui.model.rowsInserted,
                        ui.model.rowsRemoved):
@@ -34,6 +37,7 @@ class NormalizedView(QObject):
     def set_enabled(self, on):
         if on != self.enabled:
             self.enabled = on
+            self.show_all()
             for widget in (self.viewport, self.header):
                 (widget.installEventFilter if on else widget.removeEventFilter)(self)
                 widget.update()
@@ -72,10 +76,46 @@ class NormalizedView(QObject):
             return low - size / 2, size
         return low, high - low
 
+    def _height(self):
+        return max(self.viewport.height() - 2 * PADDING, 1)
+
     def _y(self, row, value):
         low, size = self._span(row)
-        height = max(self.viewport.height() - 2 * PADDING, 1)
-        return PADDING + (1 - (value - low) / size) * height
+        return self._level_y((value - low) / size)
+
+    def _level_y(self, level):
+        """Place of a level on the 0..1 scale."""
+        return PADDING + (1 - (level - self.bottom) / self.shown) * self._height()
+
+    def _levels(self):
+        """The levels that get a line and a number."""
+        step = 2.0 ** math.floor(math.log2(self.shown / 3))
+        margin = PADDING / self._height() * self.shown
+        first = math.ceil((self.bottom - margin) / step)
+        last = math.floor((self.bottom + self.shown + margin) / step)
+        return [i * step for i in range(first, last + 1)]
+
+    def show_all(self):
+        """Show the whole 0..1 range."""
+        self.bottom, self.shown = 0.0, 1.0
+        self._update()
+
+    def scale_values(self, factor, y):
+        """Zoom by a factor. The level at y, in pixels, stays in place."""
+        place = 1 - (y - PADDING) / self._height()
+        level = self.bottom + place * self.shown
+        self.shown = min(max(self.shown / factor, 0.001), 100.0)
+        self.bottom = level - place * self.shown
+        self._update()
+
+    def pan_values(self, pixels):
+        """Move the curves down by a number of pixels."""
+        self.bottom += pixels / self._height() * self.shown
+        self._update()
+
+    def _update(self):
+        self.viewport.update()
+        self.header.update()
 
     # ---- events -------------------------------------------------------------
 
@@ -168,7 +208,7 @@ class NormalizedView(QObject):
     def _drag_steps(self, offset):
         """Frames to move, and the change as a fraction of a curve's own range."""
         frames = round(offset.x() / self.ui.time_header.defaultSectionSize())
-        return frames, -offset.y() / max(self.viewport.height() - 2 * PADDING, 1)
+        return frames, -offset.y() / self._height() * self.shown
 
     def _move_keys(self, offset):
         ui = self.ui
@@ -194,13 +234,12 @@ class NormalizedView(QObject):
     def _paint_header(self):
         painter = QPainter(self.header)
         color = self.header.palette().color(QPalette.ColorRole.ButtonText)
-        height = max(self.header.height() - 2 * PADDING, 1)
-        for step in range(5):
-            y = PADDING + height * (1 - step / 4)
+        for level in self._levels():
+            y = self._level_y(level)
             painter.setPen(color)
             painter.drawText(QRectF(0, y - 9, self.header.width() - 16, 18),
                              Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter,
-                             "%g" % (step / 4))
+                             "%.4g" % level)
             painter.drawLine(QPointF(self.header.width() - 10, y),
                              QPointF(self.header.width(), y))
         painter.end()
@@ -221,8 +260,8 @@ class NormalizedView(QObject):
         while self._x(time) <= width:
             painter.drawLine(QPointF(self._x(time), 0), QPointF(self._x(time), height))
             time += 1
-        for step in range(5):
-            y = PADDING + (height - 2 * PADDING) * step / 4
+        for level in self._levels():
+            y = self._level_y(level)
             painter.drawLine(QPointF(0, y), QPointF(width, y))
         now = self.document().currentTime() if self.document() else 0
         painter.setPen(QColor("#ff9d3b"))

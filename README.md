@@ -41,6 +41,7 @@ Turn off **Update automatically** in the panel to stop this. **Check for Updates
 | On 1s, 2s, 3s | | Makes each selected drawing hold 1, 2 or 3 frames. Later drawings of the layer move along, and blank frames keep their length. |
 | Delete curve keys | `Del` in the curves docker | Deletes the selected keys. |
 | Frame | `F` in the curves docker | Zooms to the selected curves. |
+| Zoom In, Zoom Out | Mouse wheel, or `+` and `-`, in the curves docker | Zooms the curves around the pointer. `Ctrl` with the wheel, or the wheel over the frame numbers, zooms only the time. `Shift`, or the wheel over the values, zooms only the values. Drag with `Alt` and the right button to zoom each direction freely, and with the middle button to move the view. |
 | Normalized | `N` in the curves docker | Draws every curve on its own 0 to 1 range, so all of them fit in one view. |
 | Curve styles | | Shapes the curve between the selected keys: Auto, Ease In-Out, Ease In, Ease Out, Strong, Overshoot, Anticipate, Linear or Hold. |
 | Blocking / Spline | | Makes every curve in the document hold. Click again to bring the curves back as they were, also after the file was closed. Keys that were added in blocking get the style of the key before them. |

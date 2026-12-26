@@ -20,6 +20,7 @@
 | `retime.py` | Retime. `retimed` calculates the keys, without Krita |
 | `overlap.py` | Overlap: moves the frames of several layers through the timeline |
 | `normalized.py` | The normalized view of the curves docker |
+| `zoom.py` | Zoom and pan of the curves docker with the mouse |
 | `mask.py` | Calculates a Transform Mask at any frame. No interface |
 | `overlay.py` | Drawing over the canvas: onion skin and motion trail |
 | `trail_edit.py` | Dragging the motion trail. Its first part calculates curves without Krita |
@@ -116,6 +117,10 @@ is partial, and answers from memory are often wrong.
   To select on release, do it after that event, as `bandselect.py` does.
 - Krita drags the whole selection only by its current key. Pressing another selected key
   drops the rest of the selection.
+
+- The zoom of the curves view is reached through the `zoom` and `overscroll` signals of its
+  scroll bars. Sending 0 makes the headers report the current state. See `ui.scale_values`.
+- The width of a frame is a whole number from 8 to 72 pixels.
 
 ### Timeline
 
