@@ -13,6 +13,7 @@ from .normalized import NormalizedView
 from .overlay import Overlay
 from .qt import *
 from .restart import restarter
+from .sections import Section
 from .update import describe, updater
 from .zoom import CurveZoom
 
@@ -37,6 +38,7 @@ DEFAULTS = {
     "loop_count": 3, "loop_offset": False, "retime_percent": 200,
     "retime_ripple": False, "overlap_step": 2, "overlap_from_bottom": False,
     "auto_update": True,
+    "open_sections": [], "separate_sections": [],
 }
 
 
@@ -59,6 +61,7 @@ class AnimatorToolsDocker(DockWidget):
         self.pose = poses.Pose()
         self.drag = None
         self.checks = {}
+        self.sections = {}
         self._build()
         self.timer = QTimer(self, interval=60)
         self.timer.timeout.connect(self._tick)
@@ -244,12 +247,14 @@ class AnimatorToolsDocker(DockWidget):
         inside.addLayout(form)
         layout.addWidget(box)
 
-        layout.addWidget(self._check(
+        box, inside = self._group("Keyboard")
+        inside.addWidget(self._check(
             "Shortcuts in Hebrew layout", "hebrew_shortcuts",
             "Krita's shortcuts work also when the keyboard is set to Hebrew"))
         self.last_key = QLabel("")
         self.last_key.setToolTip("The last key pressed in a Hebrew layout, as Krita got it")
-        layout.addWidget(self.last_key)
+        inside.addWidget(self.last_key)
+        layout.addWidget(box)
 
         box, inside = self._group("Updates")
         inside.addWidget(self._check(
@@ -268,11 +273,12 @@ class AnimatorToolsDocker(DockWidget):
         restart = self._button("Restart Krita", "restart",
                                "Close Krita and open it again. It asks about unsaved "
                                "documents first")
-        inside.addWidget(restart)
-        restart.setVisible(updater.needs_restart())
-        updater.installed.connect(restart.show)
         restarter.message.connect(self._say)
         layout.addWidget(box)
+        # Outside the section, so that it is seen also when the section is closed.
+        layout.addWidget(restart)
+        restart.setVisible(updater.needs_restart())
+        updater.installed.connect(restart.show)
 
         self.status = QLabel("")
         self.status.setWordWrap(True)
@@ -336,10 +342,22 @@ class AnimatorToolsDocker(DockWidget):
         return row
 
     def _group(self, title):
-        box = QGroupBox(title)
-        inside = QVBoxLayout(box)
-        inside.setContentsMargins(6, 6, 6, 6)
-        return box, inside
+        box = Section(title, title in self.settings["open_sections"])
+        box.toggled.connect(self._section_toggled)
+        box.moved.connect(self._section_moved)
+        self.sections[title] = box
+        return box, box.inside
+
+    def _section_toggled(self, is_open, all_sections):
+        if all_sections:
+            for section in self.sections.values():
+                section.set_open(is_open)
+        self._set("open_sections", [title for title, section in self.sections.items()
+                                    if section.is_open])
+
+    def _section_moved(self):
+        self._set("separate_sections", [title for title, section in self.sections.items()
+                                        if section.docker is not None])
 
     def _button(self, text, command, tip):
         button = QPushButton(text)
@@ -418,6 +436,9 @@ class AnimatorToolsDocker(DockWidget):
                 self.checks[name].toggled.connect(action.setChecked)
             elif name in self.commands:
                 action.triggered.connect(lambda *_, c=name: self.run(c))
+        for section in self.sections.values():
+            section.krita_window = window
+        self.sections_to_take_out = list(self.settings["separate_sections"])
         if self.settings["auto_update"]:
             updater.start_automatic()
         return True
@@ -453,6 +474,12 @@ class AnimatorToolsDocker(DockWidget):
         if self.ui is None and not self._connect_ui():
             return
         self.hebrew.attach()
+        # Without a document, Krita shows its welcome page and hides the dockers.
+        if self.sections_to_take_out and self.document() is not None:
+            for title in self.sections_to_take_out:
+                if title in self.sections and self.sections[title].docker is None:
+                    self.sections[title].take_out()
+            self.sections_to_take_out = []
         wanted = (self.settings["ghosts"] or self.settings["trail"]
                   or self.settings["shift_trace"])
         if self.overlay is None and wanted:

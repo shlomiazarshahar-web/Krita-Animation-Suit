@@ -6,6 +6,7 @@
 | --- | --- |
 | `extension.py` | Registers the actions, so that they can have shortcuts |
 | `docker.py` | The panel, the settings, the keys of the dockers, and the link to each command |
+| `sections.py` | The sections of the panel, which open and close |
 | `kritaui.py` | The only file that knows Krita's inner widgets, roles and enums. Also `UndoGroups` |
 | `frames.py` | Keyframes in the timeline |
 | `cleanup.py` | Clean Dead Keys, for drawings and curves |
@@ -38,7 +39,7 @@
    (`ui`, `undo`, `document`). It returns `None`, or a message for the user.
 2. `extension.py`: add the action. `createAction` gets `animator_tools_<name>`.
 3. `actions/animator_tools.action`: add an entry of the same name.
-4. `docker.py`: add the button and an entry in `self.commands`. An option also needs a
+4. `docker.py`: add the button to a section (`_group`) and an entry in `self.commands`. An option also needs a
    default in `DEFAULTS`. Settings without one are dropped when they are loaded.
 5. For a key that works only in one docker, add it to `_key_command`.
 
@@ -150,6 +151,13 @@ is partial, and answers from memory are often wrong.
 - Krita refreshes the enabled state of its actions late. Use `kritaui.trigger`.
 - Image work is queued. Call `kritaui.settle(document)` before you read a result, and
   between commands that depend on each other.
+
+### Dockers
+
+- While no document is open, Krita hides every docker and keeps their places from before. A
+  docker that is made or moved then loses its place, so `docker.py` waits for a document.
+- `restoreDockWidget` puts a docker that is made after the start where it was last time. It
+  needs a fixed `objectName`.
 
 ### Undo
 
