@@ -12,6 +12,7 @@ from .layout import HebrewShortcuts
 from .normalized import NormalizedView
 from .overlay import Overlay
 from .qt import *
+from .restart import restarter
 from .update import describe, updater
 
 EASE_LABELS = {
@@ -257,6 +258,13 @@ class AnimatorToolsDocker(DockWidget):
         button.setEnabled(not updater.busy)
         updater.message.connect(news.setText)
         updater.busy_changed.connect(button.setDisabled)
+        restart = self._button("Restart Krita", "restart",
+                               "Close Krita and open it again. It asks about unsaved "
+                               "documents first")
+        inside.addWidget(restart)
+        restart.setVisible(updater.needs_restart())
+        updater.installed.connect(restart.show)
+        restarter.message.connect(self._say)
         layout.addWidget(box)
 
         self.status = QLabel("")
@@ -279,6 +287,7 @@ class AnimatorToolsDocker(DockWidget):
             "loop": self.loop, "retime": self.retime, "overlap": self.overlap,
             "shift_reset": self.reset_shift}
         self.commands["update"] = self.update_plugin
+        self.commands["restart"] = restarter.request
         for ease in EASES:
             self.commands["ease_" + ease] = lambda e=ease: self.apply_ease(e)
         for name in marks.MARKS:
@@ -492,8 +501,8 @@ class AnimatorToolsDocker(DockWidget):
         self.last_key.setText("Hebrew key read as %s: %s" % (key, result))
 
     def run(self, name):
-        if name == "update":
-            # The only command that needs no document.
+        if name in ("update", "restart"):
+            # The only commands that need no document.
             self.commands[name]()
             return
         self._guard(self.commands[name])

@@ -28,6 +28,7 @@
 | `pixels.py` | Reads layer content as `QImage` |
 | `layout.py` | Shortcuts while the keyboard is in Hebrew |
 | `update.py` | Installs new versions from GitHub |
+| `restart.py` | Closes Krita and opens it again |
 | `qt.py` | Qt imports for both Qt versions |
 
 ## Adding a tool
@@ -59,6 +60,9 @@ same branch, and replaces the plugin's folder, `.desktop` and `.action` files.
   it, because Krita's importer installs every plugin in a ZIP, and the tests have two.
 - The network goes through `QNetworkAccessManager`. It does not hold up Krita, and needs no
   threads.
+- `restart.py` closes Krita with its own Quit action, so Krita asks about unsaved documents. A
+  second Krita exits while the first still closes, so a helper process waits for that: PowerShell
+  on Windows, `sh` elsewhere. It starts only in `aboutToQuit`, when nothing can cancel any more.
 - An automatic check that did not end, as in a crash, makes the next start skip its check.
 
 ## Style

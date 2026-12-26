@@ -24,7 +24,7 @@ It is made for Krita 5.3 and later. This is an early version, so save your work 
 
 ## Updates
 
-When Krita starts, the plugin looks for a new version in this repository and installs it. The panel then asks you to restart Krita. Your settings and shortcuts stay as they are.
+When Krita starts, the plugin looks for a new version in this repository and installs it. The panel then shows a **Restart Krita** button, which closes Krita and opens it again. Krita asks about unsaved documents first. Your settings and shortcuts stay as they are.
 
 Turn off **Update automatically** in the panel to stop this. **Check for Updates** does the same at any time.
 
@@ -57,6 +57,7 @@ Turn off **Update automatically** in the panel to stop this. **Check for Updates
 | Move Drawings | `Shift+A` | Moves and rotates those two pictures, to line them up and draw between them. The drawings themselves do not change. |
 | Shortcuts in Hebrew layout | | Makes Krita's shortcuts work while the keyboard is set to Hebrew. |
 | Check for Updates | | Installs the newest version of the plugin. It takes effect after a restart of Krita. |
+| Restart Krita | | Closes Krita and opens it again. The button shows after an update. As an action it is always there, so it can get a shortcut. |
 
 Tools without a shortcut can get one, and the others can be changed, in **Settings > Configure Krita > Keyboard Shortcuts**.
 

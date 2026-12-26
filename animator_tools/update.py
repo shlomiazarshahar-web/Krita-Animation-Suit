@@ -133,6 +133,7 @@ class Updater(QObject):
 
     message = pyqtSignal(str)
     busy_changed = pyqtSignal(bool)
+    installed = pyqtSignal()
 
     def __init__(self):
         super().__init__()
@@ -212,8 +213,10 @@ class Updater(QObject):
                 except OSError as problem:
                     self._finish("Could not save the version: %s" % problem)
                     return
-            self._finish(self._restart_text() if self._needs_restart()
-                         else "The plugin is up to date")
+            if self.needs_restart():
+                self._finish_installed()
+            else:
+                self._finish("The plugin is up to date")
             return
         self._say("Downloading the new version...")
         self._get(ARCHIVE + build["commit"], lambda status, data, error:
@@ -228,13 +231,15 @@ class Updater(QObject):
         except UpdateError as problem:
             self._finish(str(problem))
             return
-        self._finish(self._restart_text())
+        self._finish_installed()
 
-    def _needs_restart(self):
+    def needs_restart(self):
+        """Whether a newer version is installed than the one that runs."""
         return read_build().get("commit") != self.running.get("commit")
 
-    def _restart_text(self):
-        return "The new version is installed. Restart Krita to use it"
+    def _finish_installed(self):
+        self._finish("The new version is installed. Restart Krita to use it")
+        self.installed.emit()
 
     def _get(self, url, done):
         if self.network is None:
