@@ -31,6 +31,13 @@ CHANNEL_ID = USER + 222
 TREE_CURVE_COLOR = USER + 1
 TREE_CURVE_VISIBLE = USER + 2
 
+# Sizes in pixels at zoom 1, from KisAnimTimelineTimeHeader.cpp and
+# KisAnimCurvesValuesHeader.h, and the limits of a value's height. Krita has only the
+# lower one. Far above the upper one, its numbers and grid get too coarse to use.
+FRAME_WIDTH = 18
+VALUE_HEIGHT = 32
+MIN_VALUE_HEIGHT, MAX_VALUE_HEIGHT = 0.001 * VALUE_HEIGHT, 1000 * VALUE_HEIGHT
+
 CONSTANT, LINEAR, BEZIER = 0, 1, 2
 SHARP, SMOOTH = 0, 1
 
@@ -308,6 +315,77 @@ class AnimationUi:
                     break
                 zoom(error / per_unit)
         bar.setValue(int(max(first - 1, 0) * header.defaultSectionSize()))
+
+    # Krita's scroll bars have the signals zoom and overscroll, which change the view by
+    # an amount. The headers then report the new state, so an amount of 0 reads it.
+
+    @staticmethod
+    def _change_view(bar, signal, amount, changed):
+        """Send a signal of a scroll bar. Returns what the header reports, or None."""
+        reports = []
+        report = reports.append
+        changed.connect(report)
+        try:
+            QMetaObject.invokeMethod(bar, signal, Qt.ConnectionType.DirectConnection,
+                                     Q_ARG("double", float(amount)))
+        finally:
+            changed.disconnect(report)
+        return reports[-1] if reports else None
+
+    def scale_time(self, factor, x):
+        """Make frames wider by a factor. The time at x, in pixels, stays in place."""
+        header, bar = self.time_header, self.curves.horizontalScrollBar()
+        time = (header.offset() + x) / header.defaultSectionSize()
+        # Krita reports only a zoom that differs from the width in whole pixels.
+        old = (self._change_view(bar, "zoom", 0, header.sigZoomChanged)
+               or header.defaultSectionSize() / FRAME_WIDTH)
+        self._change_view(bar, "zoom", old * factor - old, header.sigZoomChanged)
+        self._show_from(time * header.defaultSectionSize() - x)
+
+    def pan_time(self, pixels):
+        self._show_from(self.time_header.offset() + pixels)
+
+    def _show_from(self, offset):
+        header, bar = self.time_header, self.curves.horizontalScrollBar()
+        offset = max(round(offset), 0)
+        bar.setMaximum(max(bar.maximum(), offset))
+        bar.setValue(offset)
+        if header.offset() != offset:
+            # The bar was already there, but the view had been moved without it.
+            QMetaObject.invokeMethod(bar, "overscroll", Qt.ConnectionType.DirectConnection,
+                                     Q_ARG("double", float(offset - header.offset())))
+
+    def value_view(self):
+        """(pixels for a value of 1, value at the bottom) of the curves view."""
+        bar, header = self.curves.verticalScrollBar(), self.values_header
+        scale = self._change_view(bar, "zoom", 0, header.scaleChanged)
+        bottom = self._change_view(bar, "overscroll", 0, header.valueOffsetChanged)
+        return scale * VALUE_HEIGHT, bottom
+
+    def _show_values_from(self, bottom):
+        """Returns the distance between the lines of Krita's grid, in values."""
+        bar, changed = self.curves.verticalScrollBar(), self.values_header.valueOffsetChanged
+        # An amount of 1 moves the view by a quarter of that distance.
+        before = self._change_view(bar, "overscroll", 0, changed)
+        after = self._change_view(bar, "overscroll", 1, changed)
+        self._change_view(bar, "overscroll", (after - bottom) / (before - after), changed)
+        return (before - after) * 4
+
+    def scale_values(self, factor, y):
+        """Make values taller by a factor. The value at y, in pixels, stays in place."""
+        bar, height = self.curves.verticalScrollBar(), self.values_header.height()
+        unit, bottom = self.value_view()
+        value = bottom + (height - y) / unit
+        wanted = max(min(unit * factor, MAX_VALUE_HEIGHT), MIN_VALUE_HEIGHT)
+        grid = self._show_values_from(bottom)
+        self._change_view(bar, "zoom", (wanted - unit) / VALUE_HEIGHT * grid,
+                          self.values_header.scaleChanged)
+        self._show_values_from(value - (height - y) / wanted)
+
+    def pan_values(self, pixels):
+        """Move the curves down by a number of pixels."""
+        unit, bottom = self.value_view()
+        self._show_values_from(bottom + pixels / unit)
 
 
 class UndoGroups:

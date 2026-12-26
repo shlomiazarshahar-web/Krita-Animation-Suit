@@ -33,6 +33,8 @@ class AnimatorToolsExtension(Extension):
                 ("mark_previous", "Previous Drawing with the Same Mark"),
                 ("mark_next", "Next Drawing with the Same Mark"),
                 ("frame_curves", "Frame Selected Curves"),
+                ("zoom_in", "Zoom In Curves"),
+                ("zoom_out", "Zoom Out Curves"),
                 ("loop", "Loop Selected Keys"),
                 ("retime", "Retime Selected Keys"),
                 ("overlap", "Overlap Selected Layers"),

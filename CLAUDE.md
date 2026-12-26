@@ -59,6 +59,8 @@ defaults (`krita/krita.action`, `krita/kritamenu.action` and the tools' own shor
 | `Del`, `Backspace` | curves docker | Delete the selected keys |
 | `F` | curves docker | Frame |
 | `N` | curves docker | Normalized |
+| `+`, `-` | curves docker | Zoom In, Zoom Out |
+| Wheel, `Alt`+right drag, middle drag | curves docker | Zoom, zoom, pan |
 
 Prefer a key that works only in the docker where it is used. It takes nothing from the
 rest of Krita.

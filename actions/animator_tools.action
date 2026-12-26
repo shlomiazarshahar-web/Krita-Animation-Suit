@@ -50,6 +50,30 @@
       <isCheckable>false</isCheckable>
       <statusTip></statusTip>
     </Action>
+    <Action name="animator_tools_zoom_in">
+      <icon></icon>
+      <text>Zoom In Curves</text>
+      <whatsThis></whatsThis>
+      <toolTip>Zoom In Curves</toolTip>
+      <iconText></iconText>
+      <activationFlags>0</activationFlags>
+      <activationConditions>0</activationConditions>
+      <shortcut></shortcut>
+      <isCheckable>false</isCheckable>
+      <statusTip></statusTip>
+    </Action>
+    <Action name="animator_tools_zoom_out">
+      <icon></icon>
+      <text>Zoom Out Curves</text>
+      <whatsThis></whatsThis>
+      <toolTip>Zoom Out Curves</toolTip>
+      <iconText></iconText>
+      <activationFlags>0</activationFlags>
+      <activationConditions>0</activationConditions>
+      <shortcut></shortcut>
+      <isCheckable>false</isCheckable>
+      <statusTip></statusTip>
+    </Action>
     <Action name="animator_tools_normalize">
       <icon></icon>
       <text>Normalized Curves View</text>

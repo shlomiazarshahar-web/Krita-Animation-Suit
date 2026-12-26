@@ -14,6 +14,7 @@ from .overlay import Overlay
 from .qt import *
 from .restart import restarter
 from .update import describe, updater
+from .zoom import CurveZoom
 
 EASE_LABELS = {
     "auto": ("Auto", "Smooth curve through all keys, flat at peaks"),
@@ -121,6 +122,12 @@ class AnimatorToolsDocker(DockWidget):
                                   "(N in the curves docker)"))
         row.addWidget(self._button("Frame", "frame_curves",
                                    "Zoom to the selected curves (F in the curves docker)"))
+        inside.addLayout(row)
+        row = QHBoxLayout()
+        tip = ("Zoom the curves docker %s (%s in the curves docker, or the mouse wheel). "
+               "Hold Ctrl with the wheel for time only, Shift for values only")
+        row.addWidget(self._button("Zoom In", "zoom_in", tip % ("in", "+")))
+        row.addWidget(self._button("Zoom Out", "zoom_out", tip % ("out", "-")))
         inside.addLayout(row)
         grid = QGridLayout()
         grid.setSpacing(3)
@@ -279,7 +286,8 @@ class AnimatorToolsDocker(DockWidget):
         self.commands = {
             "key": self.set_key, "clear_frames": self.clear_frames,
             "clean_keys": self.clean_keys,
-            "frame_curves": self.frame_curves, "trail_add": self.add_trail_point,
+            "frame_curves": self.frame_curves,
+            "zoom_in": self.zoom_in, "zoom_out": self.zoom_out, "trail_add": self.add_trail_point,
             "blocking": self.switch_blocking, "copy_pose": self.copy_pose,
             "paste_pose": self.paste_pose,
             "mirror_pose": lambda: self.paste_pose(mirror=True),
@@ -389,6 +397,7 @@ class AnimatorToolsDocker(DockWidget):
         for widget in (self.ui.curves, self.ui.tree, self.ui.timeline):
             widget.installEventFilter(self)
         self.band_select = BandSelect(self.ui, self.normalized, self)
+        self.zoom = CurveZoom(self.ui, self.normalized, self)
         self.hebrew = HebrewShortcuts(window, self)
         self.hebrew.translated.connect(self._show_key)
         self.hebrew.enabled = self.settings["hebrew_shortcuts"]
@@ -456,13 +465,18 @@ class AnimatorToolsDocker(DockWidget):
 
     def _key_command(self, widget, event):
         """The command for a key pressed in one of the animation dockers."""
+        key = event.key()
+        # Plus is typed with Shift on most keyboards.
+        if (key == Qt.Key.Key_Plus and widget != self.ui.timeline and not event.modifiers()
+                & ~(Qt.KeyboardModifier.KeypadModifier | Qt.KeyboardModifier.ShiftModifier)):
+            return self.zoom_in
         if event.modifiers() & ~Qt.KeyboardModifier.KeypadModifier:
             return None
-        key = event.key()
         if widget == self.ui.timeline:
             return {Qt.Key.Key_Delete: self.clear_frames}.get(key)
         commands = {Qt.Key.Key_S: self.key_curves, Qt.Key.Key_F: self.frame_curves,
-                    Qt.Key.Key_N: self.checks["normalize"].toggle}
+                    Qt.Key.Key_N: self.checks["normalize"].toggle,
+                    Qt.Key.Key_Equal: self.zoom_in, Qt.Key.Key_Minus: self.zoom_out}
         if widget == self.ui.curves:
             commands[Qt.Key.Key_Delete] = self.delete_curve_keys
             commands[Qt.Key.Key_Backspace] = self.delete_curve_keys
@@ -566,7 +580,14 @@ class AnimatorToolsDocker(DockWidget):
     def frame_curves(self):
         if not curves.frame_curves(self.ui):
             return "There are no visible curves to frame"
+        self.normalized.show_all()
         return None
+
+    def zoom_in(self):
+        return self.zoom.step(True)
+
+    def zoom_out(self):
+        return self.zoom.step(False)
 
     def apply_ease(self, style):
         count = curves.apply_style(self.ui, self.undo, style,
