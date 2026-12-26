@@ -6,6 +6,7 @@
 | --- | --- |
 | `extension.py` | Registers the actions, so that they can have shortcuts |
 | `docker.py` | The panel, the settings, the keys of the dockers, and the link to each command |
+| `sections.py` | The sections of the panel, which open and close |
 | `kritaui.py` | The only file that knows Krita's inner widgets, roles and enums. Also `UndoGroups` |
 | `frames.py` | Keyframes in the timeline |
 | `cleanup.py` | Clean Dead Keys, for drawings and curves |
@@ -38,7 +39,7 @@
    (`ui`, `undo`, `document`). It returns `None`, or a message for the user.
 2. `extension.py`: add the action. `createAction` gets `animator_tools_<name>`.
 3. `actions/animator_tools.action`: add an entry of the same name.
-4. `docker.py`: add the button and an entry in `self.commands`. An option also needs a
+4. `docker.py`: add the button to a section (`_group`) and an entry in `self.commands`. An option also needs a
    default in `DEFAULTS`. Settings without one are dropped when they are loaded.
 5. For a key that works only in one docker, add it to `_key_command`.
 

@@ -13,14 +13,14 @@ It is made for Krita 5.3 and later. This is an early version, so save your work 
 1. [Download the ZIP](https://github.com/shlomiazarshahar-web/Krita-Animation-Suit/archive/refs/heads/main.zip). Do not unpack it.
 2. In Krita, choose **Tools > Scripts > Import Python Plugin from File...** and pick the ZIP.
 3. Agree to enable the plugin, then restart Krita.
-4. Open the panel in **Settings > Dockers > Animator Tools**.
+4. Open the panel in **Settings > Dockers > Animator Tools**. Its tools are in sections that open and close with a click on the title. `Shift` with the click opens or closes all of them. The button beside a title opens that section in a window of its own, which can be docked anywhere in Krita.
 
 ## Try it in a minute
 
 1. Draw something on a new paint layer, not on the white background, and add a **Transform Mask** to that layer.
 2. Select the mask and press `S` to set a key. Go to a later frame, pick the Transform tool, drag the drawing, press `Enter`, and then press `S` again.
 3. Press `Shift+T` for the motion trail and `Shift+G` for the onion skin.
-4. In the **Animation Curves** docker, drag around the keys to select them, and click a curve style in the panel, such as **Ease In-Out**.
+4. In the **Animation Curves** docker, drag around the keys to select them, and open the **Curves** section of the panel and click a curve style, such as **Ease In-Out**.
 
 ## Updates
 
