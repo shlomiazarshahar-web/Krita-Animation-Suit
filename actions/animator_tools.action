@@ -230,6 +230,18 @@
       <isCheckable>false</isCheckable>
       <statusTip></statusTip>
     </Action>
+    <Action name="animator_tools_restart">
+      <icon></icon>
+      <text>Restart Krita</text>
+      <whatsThis></whatsThis>
+      <toolTip>Restart Krita</toolTip>
+      <iconText></iconText>
+      <activationFlags>0</activationFlags>
+      <activationConditions>0</activationConditions>
+      <shortcut></shortcut>
+      <isCheckable>false</isCheckable>
+      <statusTip></statusTip>
+    </Action>
     <Action name="animator_tools_trail_edit">
       <icon></icon>
       <text>Edit Motion Trail</text>
