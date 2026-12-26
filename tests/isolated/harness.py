@@ -145,8 +145,13 @@ class Harness(Extension):
     def setup(self):
         pass
 
+    started = False
+
     def createActions(self, window):
-        QTimer.singleShot(3000, self.run)
+        # Called again for every window that a test opens.
+        if not self.started:
+            self.started = True
+            QTimer.singleShot(3000, self.run)
 
     def run(self):
         self.test = Test()

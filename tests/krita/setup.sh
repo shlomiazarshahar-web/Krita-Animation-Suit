@@ -12,4 +12,4 @@ cp /etc/resolv.conf $R/etc/
 env | grep -i _proxy | sed 's/^/export /' > /tmp/proxy.sh || true
 "$(dirname "$0")/mounts.sh"
 cp /tmp/proxy.sh $R/tmp/
-chroot $R bash -c '. /tmp/proxy.sh; apt-get update; DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends krita python3-pyqt6 openbox libgl1-mesa-dri fonts-dejavu-core dbus-x11'
+chroot $R bash -c '. /tmp/proxy.sh; apt-get update; DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends krita python3-pyqt6 openbox xvfb xauth libgl1-mesa-dri fonts-dejavu-core dbus-x11'

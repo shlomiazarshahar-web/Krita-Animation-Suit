@@ -51,7 +51,7 @@ class BandSelect(QObject):
             if self.band.isVisible():
                 # Krita clears the selection on this release, so select after it.
                 area = self.band.geometry()
-                QTimer.singleShot(0, lambda: self._select(area))
+                k.later(self.viewport, 0, lambda: self._select(area))
             self._cancel()
         return False
 

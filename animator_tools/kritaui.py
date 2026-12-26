@@ -57,6 +57,17 @@ def settle(document):
     QCoreApplication.sendPostedEvents()
 
 
+def later(owner, milliseconds, call):
+    """QTimer.singleShot, but without the call if the Qt object `owner` is deleted first.
+
+    When a window closes, Krita deletes its widgets before the calls that still wait.
+    """
+    timer = QTimer(owner, singleShot=True, interval=milliseconds)
+    timer.timeout.connect(call)
+    timer.timeout.connect(timer.deleteLater)
+    timer.start()
+
+
 def _child(parent, class_name):
     for widget in parent.findChildren(QAbstractItemView):
         if widget.metaObject().className() == class_name:
@@ -348,7 +359,7 @@ class UndoGroups:
 
     def _history_changed(self):
         if self.resets == 0:
-            QTimer.singleShot(0, self._count_dropped)
+            later(self.ui.history, 0, self._count_dropped)
         self.resets += 1
 
     def _count_dropped(self):
