@@ -52,7 +52,8 @@ class AnimatorToolsExtension(Extension):
                 ("trail_edit", "Edit Motion Trail"),
                 ("shift_trace", "Shift and Trace"),
                 ("shift_move", "Shift and Trace: Move Drawings"),
-                ("shift_reset", "Shift and Trace: Reset")):
+                ("shift_reset", "Shift and Trace: Reset"),
+                ("render", "Render Animation with the Panel's Settings")):
             actions[name] = window.createAction("animator_tools_" + name, text, menu)
         for ease in EASES:
             actions["ease_" + ease] = window.createAction(

@@ -21,7 +21,7 @@ at.setFloating(True); at.setGeometry(1200, 60, 340, 800)
 wait(100)
 out = os.environ["HOME"]
 at.grab().save(os.path.join(out, "sections_closed.png"))
-ck("every group is a section", len(at.sections) == 10, list(at.sections))
+ck("every group is a section", len(at.sections) == 11, list(at.sections))
 ck("closed sections hide their tools", not shown() and not button(at, "Set Key").isVisible())
 loose = [b.text() for b in at.findChildren(QPushButton) if b.text() != "Restart Krita"
          and not any(s.isAncestorOf(b) for s in at.sections.values())]
