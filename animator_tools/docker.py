@@ -328,17 +328,23 @@ class AnimatorToolsDocker(DockWidget):
                           "keys, for an undershoot or an overshoot. The marks are at "
                           "-50, 0, 50, 100 and 150%")
         slider.setValue(self.settings["breakdown"])
-        label = QLabel("%d%%" % slider.value())
-        label.setMinimumWidth(label.fontMetrics().boundingRect("-150%").width() + 4)
-        slider.valueChanged.connect(lambda value: label.setText("%d%%" % value))
+        box = QSpinBox()
+        box.setRange(slider.minimum(), slider.maximum())
+        box.setSuffix("%")
+        box.setValue(slider.value())
+        box.setKeyboardTracking(False)
+        box.setToolTip("Type a percentage and press Enter to key this frame")
+        slider.valueChanged.connect(box.setValue)
+        box.valueChanged.connect(slider.setValue)
+        box.findChild(QLineEdit).returnPressed.connect(self._enter_breakdown)
         # Each step waits for Krita to draw. Until then, only the last position counts.
         self.drag_timer = QTimer(self, singleShot=True, interval=30)
         self.drag_timer.timeout.connect(lambda: self._guard(self._drag_breakdown))
         slider.sliderMoved.connect(lambda _: self.drag_timer.start())
         slider.sliderReleased.connect(self._end_breakdown_drag)
         row.addWidget(slider, 1)
-        row.addWidget(label)
-        self.breakdown_slider = slider
+        row.addWidget(box)
+        self.breakdown_slider, self.breakdown_box = slider, box
         return row
 
     def _group(self, title):
@@ -646,7 +652,15 @@ class AnimatorToolsDocker(DockWidget):
         return self.pose.paste(self.ui, self.undo, document, self._view(),
                                document.currentTime(), mirror)
 
+    def _enter_breakdown(self):
+        self.run("breakdown")
+        # The next keys are shortcuts again, not text.
+        canvas = self._canvas_widget() if self.ui is not None else None
+        if canvas is not None:
+            canvas.setFocus()
+
     def breakdown(self):
+        self.breakdown_box.interpretText()  # What is typed counts without Enter too.
         amount = self.breakdown_slider.value()
         self._set("breakdown", amount)
         return poses.breakdown(self.ui, self.undo, self._view(),
