@@ -311,14 +311,19 @@ class AnimatorToolsDocker(DockWidget):
                                    "Key this frame between the previous and the next "
                                    "key, as far as the slider shows (Shift+B)"))
         slider = QSlider(Qt.Orientation.Horizontal)
-        slider.setRange(0, 100)
+        # As far past the keys as Tween Machine's overshoot goes.
+        slider.setRange(-50, 150)
+        slider.setTickPosition(QSlider.TickPosition.TicksBelow)
+        slider.setTickInterval(50)
         slider.setPageStep(10)
         slider.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         slider.setToolTip("Drag to key this frame between the previous key (0%) and "
-                          "the next one (100%)")
+                          "the next one (100%). Below 0% or above 100% goes past the "
+                          "keys, for an undershoot or an overshoot. The marks are at "
+                          "-50, 0, 50, 100 and 150%")
         slider.setValue(self.settings["breakdown"])
         label = QLabel("%d%%" % slider.value())
-        label.setMinimumWidth(label.fontMetrics().boundingRect("100%").width() + 4)
+        label.setMinimumWidth(label.fontMetrics().boundingRect("-150%").width() + 4)
         slider.valueChanged.connect(lambda value: label.setText("%d%%" % value))
         # Each step waits for Krita to draw. Until then, only the last position counts.
         self.drag_timer = QTimer(self, singleShot=True, interval=30)
