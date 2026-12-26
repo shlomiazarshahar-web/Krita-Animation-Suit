@@ -152,6 +152,13 @@ is partial, and answers from memory are often wrong.
 - Image work is queued. Call `kritaui.settle(document)` before you read a result, and
   between commands that depend on each other.
 
+### Dockers
+
+- While no document is open, Krita hides every docker and keeps their places from before. A
+  docker that is made or moved then loses its place, so `docker.py` waits for a document.
+- `restoreDockWidget` puts a docker that is made after the start where it was last time. It
+  needs a fixed `objectName`.
+
 ### Undo
 
 - Python cannot open an undo macro in Krita, so each change is a command of its own. Wrap

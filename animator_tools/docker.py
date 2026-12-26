@@ -436,10 +436,9 @@ class AnimatorToolsDocker(DockWidget):
                 self.checks[name].toggled.connect(action.setChecked)
             elif name in self.commands:
                 action.triggered.connect(lambda *_, c=name: self.run(c))
-        for title, section in self.sections.items():
+        for section in self.sections.values():
             section.krita_window = window
-            if title in self.settings["separate_sections"]:
-                section.take_out()
+        self.sections_to_take_out = list(self.settings["separate_sections"])
         if self.settings["auto_update"]:
             updater.start_automatic()
         return True
@@ -475,6 +474,12 @@ class AnimatorToolsDocker(DockWidget):
         if self.ui is None and not self._connect_ui():
             return
         self.hebrew.attach()
+        # Without a document, Krita shows its welcome page and hides the dockers.
+        if self.sections_to_take_out and self.document() is not None:
+            for title in self.sections_to_take_out:
+                if title in self.sections and self.sections[title].docker is None:
+                    self.sections[title].take_out()
+            self.sections_to_take_out = []
         wanted = (self.settings["ghosts"] or self.settings["trail"]
                   or self.settings["shift_trace"])
         if self.overlay is None and wanted:

@@ -105,10 +105,13 @@ class Section(QWidget):
             docker.adjustSize()
             # Beside the panel, on the side that has room.
             corner = self.mapToGlobal(QPoint(0, 0))
-            left = corner.x() - docker.width() - 12
-            if left < window.x():
+            screen = self.screen().availableGeometry()
+            size = docker.sizeHint()
+            left = corner.x() - size.width() - 12
+            if left < screen.left():
                 left = corner.x() + self.width() + 12
-            docker.move(left, corner.y())
+            docker.move(max(screen.left(), min(left, screen.right() - size.width())),
+                        max(screen.top(), min(corner.y(), screen.bottom() - size.height() - 30)))
         docker.show()
         docker.closed.connect(self._put_back)
 
